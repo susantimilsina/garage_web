@@ -209,3 +209,42 @@ test("directory links to states and sitemap lists full URLs", () => {
     "<loc>https://findgarageandyardsale.com/garage-sales/texas/</loc>"
   ));
 });
+
+const upcomingSale = (id, locality) =>
+  listing({
+    id,
+    status: "Active",
+    title: `Upcoming sale ${id}`,
+    available_time_slots: [{ date: "2026-11-07", start_time: "08:00:00", end_time: "14:00:00" }],
+    ...atPlace(locality, "TX"),
+  });
+
+test("a published city page stays after its only upcoming sale passes", () => {
+  const past = [listing({ id: 1, ...atPlace("Waco", "TX") })];
+  assert.deepEqual(buildLocations(past, TODAY), [], "one past sale isn't enough for a new page");
+  const keep = new Set(["/garage-sales/texas/waco/"]);
+  const [texas] = buildLocations(past, TODAY, keep);
+  assert.equal(texas.path, "/garage-sales/texas/", "its state stays too");
+  assert.equal(texas.cities[0].path, "/garage-sales/texas/waco/");
+  assert.deepEqual(buildLocations([], TODAY, keep), [], "a kept page with no listings at all is dropped");
+});
+
+test("a city with nothing coming up shows upcoming sales elsewhere in its state", () => {
+  const listings = [...many(5, atPlace("Waco", "TX")), upcomingSale(50, "Austin"), upcomingSale(51, "Austin")];
+  const states = buildLocations(listings, TODAY);
+  const waco = states[0].cities.find((city) => city.name === "Waco");
+  const html = renderCityPage(waco, states, TODAY);
+  assert.ok(html.includes("No upcoming sales here right now"));
+  assert.ok(html.includes("Upcoming sales elsewhere in Texas"));
+  assert.ok(html.includes('href="/sale/50"') && html.includes('href="/sale/51"'));
+  assert.ok(html.includes('href="/garage-sales/texas/"'));
+  const austin = states[0].cities.find((city) => city.name === "Austin");
+  assert.ok(!renderCityPage(austin, states, TODAY).includes("elsewhere in Texas"), "only when the city has none");
+});
+
+test("directory links every city as well as every state", () => {
+  const states = buildLocations([...many(5, atPlace("Waco", "TX")), upcomingSale(50, "Austin")], TODAY);
+  const html = renderDirectoryPage(states, TODAY);
+  assert.ok(html.includes("Browse by city"));
+  assert.ok(html.includes('href="/garage-sales/texas/waco/"') && html.includes('href="/garage-sales/texas/austin/"'));
+});

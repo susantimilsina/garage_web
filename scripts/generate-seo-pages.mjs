@@ -1,6 +1,8 @@
 import { copyFile, mkdir, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import {
+  PUBLISHED_PATHS,
+  SITE_URL,
   buildLocations,
   renderCityPage,
   renderDirectoryPage,
@@ -9,7 +11,7 @@ import {
   renderStatePage,
 } from "./seo-pages.mjs";
 import { buildGuides, renderGuidePage, renderGuidesIndex } from "./guides.mjs";
-import { pingIndexNow } from "./indexnow.mjs";
+import { pingIndexNow, sitemapUrls } from "./indexnow.mjs";
 
 const API_URL = process.env.SEO_API_URL || "https://api.findgarageandyardsale.com/api/v1/garage/yard/sales/";
 const PER_PAGE = 100;
@@ -32,6 +34,21 @@ const fetchListings = async () => {
   return listings;
 };
 
+// Location pages in the live sitemap stay published, so their addresses don't break.
+// If the sitemap can't be read, the build still works with the pages that qualify today.
+const publishedLocationPaths = async () => {
+  try {
+    const response = await fetch(`${SITE_URL}/sitemap.xml`, { signal: AbortSignal.timeout(15000) });
+    if (!response.ok) throw new Error(`status ${response.status}`);
+    return sitemapUrls(await response.text())
+      .map((url) => url.slice(SITE_URL.length))
+      .filter((path) => path.startsWith("/garage-sales/"));
+  } catch (error) {
+    console.log(`Live sitemap not read (${error.message}), so only today's qualifying pages are kept`);
+    return [];
+  }
+};
+
 const writePage = async (outDir, path, html) => {
   const file = join(outDir, path, "index.html");
   await mkdir(dirname(file), { recursive: true });
@@ -51,7 +68,8 @@ const main = async () => {
   const appleFile = join(outDir, ".well-known/apple-app-site-association");
   await copyFile(appleFile, `${appleFile}.json`);
 
-  const states = buildLocations(listings, today);
+  const keepPaths = new Set([...PUBLISHED_PATHS, ...(await publishedLocationPaths())]);
+  const states = buildLocations(listings, today, keepPaths);
   const paths = ["/garage-sales/"];
   await writePage(outDir, "/garage-sales/", renderDirectoryPage(states, today));
   for (const state of states) {

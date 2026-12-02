@@ -9,6 +9,16 @@ export const PLAY_STORE_URL =
 
 export const MIN_STATE_LISTINGS = 3;
 export const MIN_CITY_LISTINGS = 5;
+// City pages Google had already shown in results before they dropped out of the
+// sitemap. Kept so those addresses work again; the live sitemap covers the rest.
+export const PUBLISHED_PATHS = [
+  "/garage-sales/arizona/tucson/",
+  "/garage-sales/florida/merritt-island/",
+  "/garage-sales/florida/north-fort-myers/",
+  "/garage-sales/maryland/easton/",
+  "/garage-sales/nevada/north-las-vegas/",
+];
+const ELSEWHERE_SHOWN = 6;
 const MAX_UPCOMING_SHOWN = 20;
 const NEARBY_CITIES_SHOWN = 5;
 
@@ -138,8 +148,10 @@ const center = (listings) => {
 
 const distanceSquared = (a, b) => (a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2;
 
-// Groups listings and applies the quality gate: a page needs enough real listings or an upcoming sale
-export const buildLocations = (listings, today) => {
+// Groups listings and applies the quality gate: a page needs enough real listings or an upcoming sale.
+// A page that's already published (keepPaths) stays while it has any listings, so its address
+// doesn't turn into a 404 when its only upcoming sale passes.
+export const buildLocations = (listings, today, keepPaths = new Set()) => {
   const byState = new Map();
   listings.forEach((listing) => {
     const place = listLocation(listing);
@@ -156,25 +168,28 @@ export const buildLocations = (listings, today) => {
   const states = [];
   byState.forEach((state, code) => {
     const summary = summarize(state.listings, today);
-    if (summary.total < MIN_STATE_LISTINGS && !summary.upcoming.length) return;
     const name = US_STATES[code];
     const stateSlug = slugify(name);
+    const statePath = `/garage-sales/${stateSlug}/`;
     const cities = [];
     state.cities.forEach((city, citySlug) => {
       const citySummary = summarize(city.listings, today);
-      if (citySummary.total < MIN_CITY_LISTINGS && !citySummary.upcoming.length) return;
+      const path = `${statePath}${citySlug}/`;
+      if (citySummary.total < MIN_CITY_LISTINGS && !citySummary.upcoming.length && !keepPaths.has(path)) return;
       cities.push({
         name: city.name,
         stateCode: code,
         stateName: name,
-        path: `/garage-sales/${stateSlug}/${citySlug}/`,
-        statePath: `/garage-sales/${stateSlug}/`,
+        path,
+        statePath,
         center: center(city.listings),
         summary: citySummary,
       });
     });
+    const qualifies = summary.total >= MIN_STATE_LISTINGS || summary.upcoming.length || keepPaths.has(statePath);
+    if (!qualifies && !cities.length) return;
     cities.sort((a, b) => a.name.localeCompare(b.name));
-    states.push({ code, name, path: `/garage-sales/${stateSlug}/`, cities, summary });
+    states.push({ code, name, path: statePath, cities, summary });
   });
   return states.sort((a, b) => a.name.localeCompare(b.name));
 };
@@ -582,8 +597,15 @@ export const renderCityPage = (city, states, today) => {
     { name: city.name, path: city.path },
   ];
   const nearby = nearbyCities(city, states);
+  const state = states.find((other) => other.code === city.stateCode);
+  const elsewhere = summary.upcoming.length
+    ? []
+    : (state?.summary.upcoming ?? []).filter((listing) => !summary.upcoming.includes(listing)).slice(0, ELSEWHERE_SHOWN);
   const body = `${heroHtml(`Garage Sales in ${place}`, quickAnswer(place, summary), today)}
 ${upcomingSection(summary, today)}
+${elsewhere.length ? `<section><h2>Upcoming sales elsewhere in ${escapeHtml(city.stateName)}</h2>
+${upcomingHtml({ upcoming: elsewhere }, today)}
+<p class="cta-row"><a class="btn" href="${city.statePath}">All sales in ${escapeHtml(city.stateName)}</a></p></section>` : ""}
 ${statsHtml(place, summary)}
 <section><h2>More cities to browse</h2><div class="pills">${nearby
     .map((other) => `<a href="${other.path}">${escapeHtml(other.name)}, ${other.stateCode}</a>`)
@@ -635,10 +657,14 @@ export const renderDirectoryPage = (states, today) => {
   ];
   const description =
     "Find garage and yard sales by state and city across the United States. Browsing and posting your own sale are free.";
+  const cities = states.flatMap((state) => state.cities).sort((a, b) => a.name.localeCompare(b.name));
   const body = `${heroHtml("Garage Sales by Location", description, today)}
 <section><h2>Browse by state</h2><div class="grid">${states
     .map((state) => `<a class="card" href="${state.path}"><h3>${escapeHtml(state.name)}</h3>${placesCount(state.summary.total)}</a>`)
     .join("")}</div></section>
+${cities.length ? `<section><h2>Browse by city</h2><div class="pills">${cities
+    .map((city) => `<a href="${city.path}">${escapeHtml(city.name)}, ${city.stateCode}</a>`)
+    .join("")}</div></section>` : ""}
 ${postSaleHtml}`;
   const title = "Garage Sales by State and City | Find Garage and Yard Sale";
   return layout({
