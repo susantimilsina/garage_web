@@ -219,16 +219,92 @@ ${appButtons}
   ],
 });
 
+const socialGuide = (stats) => ({
+  slug: "how-to-find-yard-sales-on-facebook",
+  title: "How to Find Yard Sales on Facebook and Online Groups",
+  description:
+    "Find local yard sales in Facebook groups, Events and Marketplace, on Nextdoor and Craigslist, or see them all on one map with dates in a free app.",
+  answer:
+    "Search Facebook for \"yard sale\" or \"garage sale\" plus your town and join the local groups, then check Facebook Events, Marketplace, Nextdoor, and Craigslist's garage sale section. To see upcoming sales on one map with dates and times, use a garage sale app such as Find Garage and Yard Sale.",
+  body: () => `<div class="prose">
+<nav class="toc" aria-label="On this page"><strong>On this page</strong><ul>
+<li><a href="#groups">Facebook groups</a></li><li><a href="#events">Facebook Events and Marketplace</a></li><li><a href="#other">Nextdoor, Craigslist, and other sites</a></li><li><a href="#limits">Where online groups fall short</a></li><li><a href="#app">See every sale on one map</a></li><li><a href="#tips">Tips for planning your route</a></li></ul></nav>
+<h2 id="groups">Facebook groups</h2>
+<p>Most towns have at least one Facebook group where people post yard sales, garage sales, and estate sales. Many are buy, sell, and trade groups that include sales alongside single items.</p>
+<ol>
+<li><strong>Search Facebook</strong> for "yard sale", "garage sale", or "buy sell trade" plus your town or county, for example "Austin yard sales".</li>
+<li><strong>Filter the results to Groups</strong> and pick the ones with the most members and recent posts.</li>
+<li><strong>Join and read the rules.</strong> Many groups ask a few questions before letting you in, and some only allow sale posts on certain days.</li>
+<li><strong>Turn on notifications</strong> for the groups you like, so new posts reach you instead of getting buried.</li>
+<li><strong>Search inside the group</strong> for "this weekend", "Saturday", or a date to find the newest sale posts.</li>
+</ol>
+<h2 id="events">Facebook Events and Marketplace</h2>
+<ul>
+<li><strong>Events:</strong> search "yard sale" or "garage sale" and filter by Events and location. Neighborhood-wide, church, and citywide sales are often posted as events with a date and address.</li>
+<li><strong>Marketplace:</strong> it's built for single items, but some sellers post their whole sale. Search "garage sale" or "yard sale" and set your location and distance.</li>
+</ul>
+<h2 id="other">Nextdoor, Craigslist, and other sites</h2>
+<ul>
+<li><strong>Nextdoor:</strong> neighbors post sales in the For Sale and Free section and in the main feed. It's good for very local sales, but you only see your own area and the ones nearby.</li>
+<li><strong>Craigslist:</strong> open your city's site, go to the for sale section, and pick "garage &amp; moving sales". Posts are listed by date.</li>
+<li><strong>Local newspapers and community boards:</strong> some still run garage sale listings, especially for estate sales.</li>
+<li><strong>Garage sale apps and websites:</strong> these are made only for sales, so every post has a date, time, and address. See <a href="/guides/how-to-find-garage-sales-near-me/">how to find garage sales near you</a>.</li>
+</ul>
+<h2 id="limits">Where online groups fall short</h2>
+<ul>
+<li><strong>Posts get buried.</strong> Sale posts mix with items for sale, questions, and chat, and older posts drop out of sight fast.</li>
+<li><strong>There's no map.</strong> You have to copy each address into a maps app to plan a route.</li>
+<li><strong>Every town has its own group.</strong> Covering a wider area means joining and checking several groups.</li>
+<li><strong>Details are often missing.</strong> Posts can leave out the date, hours, or exact address, and you have to ask in the comments.</li>
+<li><strong>You need an account</strong>, and private groups need approval before you can see anything.</li>
+</ul>
+<h2 id="app">See every sale on one map</h2>
+<p>Find Garage and Yard Sale lists garage, yard, and estate sales with their dates, times, addresses, and photos, so you don't have to search group by group. It's free to browse and free to post.</p>
+<ol>
+<li>Open <a href="/sales">Find Sales</a> on the website, or open Explore in the app with location on.</li>
+<li>Set the dates you want, such as this weekend.</li>
+<li>Open any sale for directions, or browse <a href="/garage-sales/">sales by state and city</a>.</li>
+</ol>
+${appButtons}
+<h2 id="tips">Tips for planning your route</h2>
+<ul>
+<li><strong>Check on Thursday or Friday.</strong> ${escapeHtml(statsSentence(stats))}</li>
+<li><strong>Start early.</strong> The most common start times are ${stats.topStartHours.join(" and ")}, and the best items go first.</li>
+<li><strong>Look for multi-family and neighborhood sales.</strong> Several sales on one street means more to see with less driving.</li>
+<li><strong>Bring cash and small bills</strong>, though some sellers take payment apps.</li>
+</ul>
+<p>Holding your own sale? Post it in your local groups and <a href="/guides/how-to-post-a-garage-sale-online-free/">post it free on Find Garage and Yard Sale</a> so buyers searching by map can find it too.</p>
+</div>`,
+  faq: [
+    {
+      question: "How do I find yard sale groups on Facebook?",
+      answer: "Search Facebook for \"yard sale\", \"garage sale\", or \"buy sell trade\" plus your town or county, filter the results to Groups, and join the active ones with recent posts.",
+    },
+    {
+      question: "Does Facebook Marketplace show garage sales?",
+      answer: "Sometimes. Marketplace is mainly for single items, but some sellers post their whole sale. Search \"garage sale\" or \"yard sale\" and set your location and distance.",
+    },
+    {
+      question: "What is the best way to find yard sales near me?",
+      answer: "Local Facebook groups and Craigslist have many posts, but no map and often no dates. A garage sale app such as Find Garage and Yard Sale shows upcoming sales on a map with dates and times, and it's free.",
+    },
+    {
+      question: "Can I post my garage sale in Facebook groups?",
+      answer: "Yes, if the group allows it. Read the group's rules first. You can also post your sale free on Find Garage and Yard Sale so people searching by map find it.",
+    },
+  ],
+});
+
 const findGuide = (stats, states) => ({
   slug: "how-to-find-garage-sales-near-me",
-  title: "How to Find Garage Sales Near You",
+  title: "How to Find Garage and Yard Sales Near You",
   description:
-    "Find garage sales near you on findgarageandyardsale.com or in the free app. Filter by date and sale type, or browse sales by state and city.",
+    "Find garage and yard sales near you on findgarageandyardsale.com or in the free app. Filter by date and sale type, or browse sales by state and city.",
   answer:
     "Search Find Sales on findgarageandyardsale.com, or use the free Find Garage and Yard Sale app to see sales near your location. Filter by date and sale type, or browse sales by state and city.",
   body: () => `<div class="prose">
 <nav class="toc" aria-label="On this page"><strong>On this page</strong><ul>
-<li><a href="#website">On the website</a></li><li><a href="#app">In the app</a></li><li><a href="#location">By state and city</a></li><li><a href="#when">When to look</a></li></ul></nav>
+<li><a href="#website">On the website</a></li><li><a href="#app">In the app</a></li><li><a href="#location">By state and city</a></li><li><a href="#online">On Facebook and other sites</a></li><li><a href="#when">When to look</a></li></ul></nav>
 <h2 id="website">On the website</h2>
 <ol>
 <li>Open <a href="/sales">Find Sales</a>.</li>
@@ -250,6 +326,8 @@ ${appButtons}
 <h2 id="location">By state and city</h2>
 <p>Each state and city page lists upcoming sales and recent activity, including the most common sale days and popular categories. Start with these states, or <a href="/garage-sales/">see every location</a>.</p>
 <div class="pills">${topStateLinks(states)}</div>
+<h2 id="online">On Facebook and other sites</h2>
+<p>Local Facebook groups, Facebook Events, Nextdoor, and Craigslist's "garage &amp; moving sales" section also have sale posts. See <a href="/guides/how-to-find-yard-sales-on-facebook/">how to find yard sales on Facebook and online groups</a> for how to search each one.</p>
 <h2 id="when">When to look</h2>
 <p>${escapeHtml(statsSentence(stats))} The most common start times are ${stats.topStartHours.join(" and ")}, so going early gives you the best choice.</p>
 <p>The busiest months for listings have been ${listText(stats.busiestMonths)}. Fewer sales are listed in winter.</p>
@@ -378,7 +456,7 @@ ${appButtons}
 export const buildGuides = (listings, states, year = new Date().getUTCFullYear()) => {
   const stats = nationalStats(listings);
   const pricing = pricingStats(listings);
-  return [postGuide(stats), findGuide(stats, states), priceGuide(stats, pricing, year)].map((guide) => ({
+  return [postGuide(stats), findGuide(stats, states), priceGuide(stats, pricing, year), socialGuide(stats)].map((guide) => ({
     ...guide,
     path: `/guides/${guide.slug}/`,
   }));
