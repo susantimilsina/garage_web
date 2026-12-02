@@ -9,6 +9,7 @@ import {
   renderStatePage,
 } from "./seo-pages.mjs";
 import { buildGuides, renderGuidePage, renderGuidesIndex } from "./guides.mjs";
+import { pingIndexNow } from "./indexnow.mjs";
 
 const API_URL = process.env.SEO_API_URL || "https://api.findgarageandyardsale.com/api/v1/garage/yard/sales/";
 const PER_PAGE = 100;
@@ -70,10 +71,14 @@ const main = async () => {
     paths.push(guide.path);
   }
   await writeFile(join(outDir, "404.html"), renderNotFoundPage());
-  await writeFile(join(outDir, "sitemap.xml"), renderSitemap([...CORE_PATHS, ...paths]));
+  const sitemapXml = renderSitemap([...CORE_PATHS, ...paths]);
+  await writeFile(join(outDir, "sitemap.xml"), sitemapXml);
 
   const cityCount = states.reduce((sum, state) => sum + state.cities.length, 0);
   console.log(`SEO pages: ${listings.length} listings, ${states.length} states, ${cityCount} cities, ${guides.length} guides`);
+
+  // Amplify sets AWS_BRANCH, so local builds and other branches never ping
+  await pingIndexNow({ branch: process.env.AWS_BRANCH, sitemapXml });
 };
 
 main().catch((error) => {
