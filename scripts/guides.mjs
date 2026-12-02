@@ -12,6 +12,7 @@ import {
   heroHtml,
   layout,
   saleDates,
+  withBrand,
 } from "./seo-pages.mjs";
 
 export const GUIDES_PUBLISHED = "2026-11-06";
@@ -104,7 +105,7 @@ const articleSchema = (guide, today) => ({
   "@context": "https://schema.org",
   "@type": "Article",
   headline: guide.title,
-  description: guide.answer,
+  description: guide.description,
   url: absolute(guide.path),
   datePublished: GUIDES_PUBLISHED,
   dateModified: today,
@@ -129,6 +130,8 @@ const topStateLinks = (states, limit = 8) =>
 const postGuide = (stats) => ({
   slug: "how-to-post-a-garage-sale-online-free",
   title: "How to Post a Garage Sale Online for Free",
+  description:
+    "Post your garage sale free in the Find Garage and Yard Sale app. Add the address, dates, times and up to 4 photos, and buyers find it in the app and online.",
   answer:
     "Download the free Find Garage and Yard Sale app, create an account, open My Sales, and add your sale's title, description, address, dates, times, and up to 4 photos. Posting is free, and buyers can find your sale in the app and on the website.",
   body: () => `<div class="prose">
@@ -184,6 +187,8 @@ ${appButtons}
 const findGuide = (stats, states) => ({
   slug: "how-to-find-garage-sales-near-me",
   title: "How to Find Garage Sales Near You",
+  description:
+    "Find garage sales near you on findgarageandyardsale.com or in the free app. Filter by date and sale type, or browse sales by state and city.",
   answer:
     "Search Find Sales on findgarageandyardsale.com, or use the free Find Garage and Yard Sale app to see sales near your location. Filter by date and sale type, or browse sales by state and city.",
   body: () => `<div class="prose">
@@ -237,6 +242,8 @@ ${appButtons}
 const priceGuide = (stats, pricing) => ({
   slug: "how-to-price-garage-sale-items",
   title: "How to Price Garage Sale Items",
+  description:
+    "Price most garage sale items at 10% to 30% of what they cost new, label everything, and keep prices round. See prices by item and what sellers charge.",
   answer:
     `Price most items at 10% to 30% of what they cost new, mark every item or table clearly, and keep prices low and round. $${pricing.topPrice} is the most common price sellers list on Find Garage and Yard Sale.`,
   body: () => `<div class="prose">
@@ -315,8 +322,8 @@ export const renderGuidePage = (guide, today) => {
 ${guide.body()}
 ${faqHtml(guide.faq)}`;
   return layout({
-    title: `${guide.title} | Find Garage and Yard Sale`,
-    description: guide.answer,
+    title: withBrand(guide.title),
+    description: guide.description,
     path: guide.path,
     crumbs,
     body,

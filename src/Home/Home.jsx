@@ -52,7 +52,7 @@ const Home = () => {
     <div className="min-h-screen">
       <SeoHead
         title="Find Garage & Yard Sale - Discover Local Sales Near You"
-        description="Discover local garage and yard sales near you. Simple, secure, and fast. Connect with sellers and buyers in your neighborhood. Browse sales or post your own."
+        description="Find garage, yard and estate sales near you, with dates, times, addresses and photos. Browsing sales and posting your own are free."
         faqSchema={FAQ_SCHEMA}
       />
       <Navbar />
