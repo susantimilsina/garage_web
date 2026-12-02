@@ -56,7 +56,8 @@ test("guides render with article, FAQ, and breadcrumb data", () => {
     assert.ok(!/\$\d+ to post|posting (costs|fee)/i.test(html));
     assert.ok(!html.includes("1 Private Lane"));
     assert.ok(!html.includes("undefined") && !html.includes("NaN"));
-    if (!guide.slug.includes("price")) {
+    // The posting and finding guides quote the busiest months from listings
+    if (/post-a-garage|garage-sales-near-me/.test(guide.slug)) {
       assert.ok(/have been [A-Z][a-z]+(, [A-Z][a-z]+)*,? and [A-Z][a-z]+\./.test(html) || /have been [A-Z][a-z]+\./.test(html));
     }
   }
@@ -181,4 +182,24 @@ test("pricing guide answers the pricing searches people make", () => {
   }
   assert.ok(guide.faq.length >= 7);
   assert.ok(html.includes("How much should I charge for clothes at a garage sale?"));
+});
+
+test("Facebook and online groups guide covers each place people look", () => {
+  const states = buildLocations(LISTINGS, TODAY);
+  const guides = buildGuides(LISTINGS, states);
+  assert.equal(guides.length, 4);
+  const guide = guides.find((g) => g.slug === "how-to-find-yard-sales-on-facebook");
+  const html = renderGuidePage(guide, TODAY);
+  assert.equal(guide.path, "/guides/how-to-find-yard-sales-on-facebook/");
+  for (const place of ["Facebook groups", "Events", "Marketplace", "Nextdoor", "Craigslist", "garage &amp; moving sales"]) {
+    assert.ok(html.includes(place), `missing ${place}`);
+  }
+  assert.ok(html.includes("50% of sale days were on a Saturday"), "uses real listing stats");
+  assert.ok(html.includes('href="/sales"') && html.includes('href="/guides/how-to-post-a-garage-sale-online-free/"'));
+  assert.ok(guide.faq.some((item) => item.question === "Does Facebook Marketplace show garage sales?"));
+  // The guides index and the finding guide both link to it
+  assert.ok(renderGuidesIndex(guides, TODAY).includes(`href="${guide.path}"`));
+  const find = guides.find((g) => g.slug === "how-to-find-garage-sales-near-me");
+  assert.equal(find.title, "How to Find Garage and Yard Sales Near You");
+  assert.ok(renderGuidePage(find, TODAY).includes(`href="${guide.path}"`));
 });
