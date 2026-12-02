@@ -83,18 +83,53 @@ export const pricingStats = (listings) => {
   };
 };
 
-const PRICE_TABLE = [
-  ["Adult clothing", "$1 to $5", "More for coats, boots, and brand names with tags"],
-  ["Kids' clothing", "50¢ to $3", "Bundle by size to sell faster"],
-  ["Paperback books", "25¢ to $1", "Hardcovers $1 to $3"],
-  ["DVDs, CDs, and video games", "$1 to $3", "Recent video games $5 to $15"],
-  ["Toys", "50¢ to $5", "Complete sets in the box sell for more"],
-  ["Kitchenware and dishes", "$1 to $5", "Sell matching sets together"],
-  ["Small appliances", "$5 to $20", "Plug them in so buyers can see they work"],
-  ["Tools", "$2 to $20", "Power tools sell well, so price them higher"],
-  ["Furniture", "$10 to $100 or more", "Around 20% to 30% of retail for good condition"],
-  ["Costume jewelry", "$1 to $5", "Fine jewelry is worth getting appraised first"],
+// Typical starting prices for items in good, used condition, grouped by category
+export const PRICE_TABLE = [
+  ["Clothing and accessories", [
+    ["Adult clothing", "$1 to $5", "More for coats, boots, and brand names with tags"],
+    ["Kids' clothing", "50¢ to $3", "Bundle by size to sell faster"],
+    ["Shoes", "$2 to $10", "Clean them first. Barely worn name brands go higher"],
+    ["Purses and bags", "$2 to $10", "Designer bags are worth checking sold prices online"],
+    ["Costume jewelry", "$1 to $5", "Fine jewelry is worth getting appraised first"],
+  ]],
+  ["Books, movies, and games", [
+    ["Paperback books", "25¢ to $1", "Hardcovers $1 to $3"],
+    ["DVDs, CDs, and video games", "$1 to $3", "Recent video games $5 to $15"],
+    ["Board games and puzzles", "$1 to $5", "Tape the box shut and note if all pieces are there"],
+  ]],
+  ["Kids and baby", [
+    ["Toys", "50¢ to $5", "Complete sets in the box sell for more"],
+    ["Strollers and high chairs", "$10 to $40", "Check for recalls before you sell"],
+    ["Baby clothes", "25¢ to $2", "Sell by the bag or bundle by size"],
+  ]],
+  ["Home and decor", [
+    ["Kitchenware and dishes", "$1 to $5", "Sell matching sets together"],
+    ["Small appliances", "$5 to $20", "Plug them in so buyers can see they work"],
+    ["Lamps", "$3 to $15", "Include a working bulb"],
+    ["Picture frames and wall decor", "$1 to $10", "Group small frames in a box at one price"],
+    ["Bedding, towels, and linens", "$1 to $5", "Wash and fold them. Sets sell better"],
+    ["Holiday decorations", "50¢ to $5", "Sell them in the weeks before the holiday"],
+    ["Furniture", "$10 to $100 or more", "Around 20% to 30% of retail for good condition"],
+  ]],
+  ["Electronics", [
+    ["TVs and monitors", "$15 to $75", "Have a power outlet nearby to show they work"],
+    ["Phones, tablets, and laptops", "Check sold prices online", "Wipe your data and reset to factory settings first"],
+  ]],
+  ["Outdoor, sports, and tools", [
+    ["Tools", "$2 to $20", "Power tools sell well, so price them higher"],
+    ["Bikes", "$10 to $50", "Pump the tires up. Kids' bikes sell fastest"],
+    ["Sports and exercise equipment", "$5 to $50", "Heavy items sell better with a firm price"],
+    ["Lawn and garden tools", "$2 to $15", "Gas mowers and trimmers that start can go higher"],
+  ]],
 ];
+
+const priceRows = () =>
+  PRICE_TABLE.map(
+    ([group, rows]) =>
+      `<tr><th scope="rowgroup" colspan="3">${escapeHtml(group)}</th></tr>${rows
+        .map(([item, price, tip]) => `<tr><td>${escapeHtml(item)}</td><td>${escapeHtml(price)}</td><td>${escapeHtml(tip)}</td></tr>`)
+        .join("")}`
+  ).join("");
 
 const statsSentence = (stats) => {
   const [first, second, third] = stats.days;
@@ -239,16 +274,15 @@ ${appButtons}
   ],
 });
 
-const priceGuide = (stats, pricing) => ({
+const priceGuide = (stats, pricing, year) => ({
   slug: "how-to-price-garage-sale-items",
-  title: "How to Price Garage Sale Items",
-  description:
-    "Price most garage sale items at 10% to 30% of what they cost new, label everything, and keep prices round. See prices by item and what sellers charge.",
+  title: `Garage Sale Pricing Guide ${year}: How to Price Items`,
+  description: `A ${year} garage sale price list for ${PRICE_TABLE.flatMap(([, rows]) => rows).length} common items, plus how to price fast: 10% to 30% of the new price, round numbers, and a label on everything.`,
   answer:
     `Price most items at 10% to 30% of what they cost new, mark every item or table clearly, and keep prices low and round. $${pricing.topPrice} is the most common price sellers list on Find Garage and Yard Sale.`,
   body: () => `<div class="prose">
 <nav class="toc" aria-label="On this page"><strong>On this page</strong><ul>
-<li><a href="#rules">Basic rules</a></li><li><a href="#guide">Price guide by item</a></li><li><a href="#sellers">What sellers on Find Garage and Yard Sale charge</a></li><li><a href="#day">On the day</a></li></ul></nav>
+<li><a href="#rules">Basic rules</a></li><li><a href="#formula">A quick pricing formula</a></li><li><a href="#guide">Price list by item</a></li><li><a href="#steps">How to price your sale, step by step</a></li><li><a href="#worth">How to tell if something is worth more</a></li><li><a href="#sellers">What sellers on Find Garage and Yard Sale charge</a></li><li><a href="#day">On the day</a></li></ul></nav>
 <h2 id="rules">Basic rules</h2>
 <ul>
 <li><strong>Start at 10% to 30% of the new price.</strong> Use the top of that range for items in great condition and the bottom for worn ones.</li>
@@ -258,12 +292,38 @@ const priceGuide = (stats, pricing) => ({
 <li><strong>Check before you price high.</strong> For anything you think is valuable, such as antiques, collectibles, or fine jewelry, look up recent sold prices online first.</li>
 <li><strong>Remember your goal.</strong> If you want things gone, price to sell. Anything left over has to go back in the house.</li>
 </ul>
-<h2 id="guide">Price guide by item</h2>
+<p>The same prices work for yard sales, tag sales, rummage sales, and moving sales.</p>
+<h2 id="formula">A quick pricing formula</h2>
+<p>Take what the item would cost new today, then multiply by its condition:</p>
+<div class="table-wrap"><table>
+<thead><tr><th scope="col">Condition</th><th scope="col">Price</th><th scope="col">Example: a $40 item</th></tr></thead>
+<tbody><tr><td>Like new, or new with tags</td><td>About 30% of new</td><td>$12, so price it $10 or $12</td></tr>
+<tr><td>Good, with light wear</td><td>About 20% of new</td><td>$8, so price it $8</td></tr>
+<tr><td>Worn, but works</td><td>About 10% of new</td><td>$4, so price it $4 or $5</td></tr></tbody>
+</table></div>
+<p>Round to the nearest price that's easy to make change for. Then check the list below to see if the result is in the usual range for that kind of item.</p>
+<h2 id="guide">Price list by item</h2>
 <p>These are typical starting prices for items in good, used condition. Prices vary by area, so adjust for your neighborhood.</p>
 <div class="table-wrap"><table>
 <thead><tr><th scope="col">Item</th><th scope="col">Typical price</th><th scope="col">Tip</th></tr></thead>
-<tbody>${PRICE_TABLE.map(([item, price, tip]) => `<tr><td>${escapeHtml(item)}</td><td>${escapeHtml(price)}</td><td>${escapeHtml(tip)}</td></tr>`).join("")}</tbody>
+<tbody>${priceRows()}</tbody>
 </table></div>
+<h2 id="steps">How to price your sale, step by step</h2>
+<ol>
+<li><strong>Sort everything into groups</strong>, such as clothes, kitchen, toys, and tools. Similar items get similar prices, which makes pricing faster.</li>
+<li><strong>Pull out anything that might be valuable</strong> and check it before you price it (see the next section).</li>
+<li><strong>Price the big items one by one.</strong> Furniture, electronics, bikes, and tools each get their own label.</li>
+<li><strong>Price small items by the table or box.</strong> A sign like "all books $1" or "everything in this box 50¢" saves hours.</li>
+<li><strong>Use colored stickers</strong> if you have lots of small things: for example, yellow for 25¢, green for $1, and blue for $5, with a sign that explains the colors.</li>
+<li><strong>Decide your end-of-day deal now</strong>, such as half price after 1 PM or "fill a bag for $5", so you're not deciding under pressure.</li>
+</ol>
+<h2 id="worth">How to tell if something is worth more</h2>
+<ul>
+<li><strong>Search sold listings, not asking prices.</strong> On eBay, filter by "Sold items" to see what people actually paid.</li>
+<li><strong>Look for makers' marks</strong> on the bottom of dishes, furniture drawers, and jewelry clasps. A known brand or signature can be worth far more.</li>
+<li><strong>Watch for categories that collectors want</strong>, such as vintage toys in the box, old video games, sports cards, vinyl records, cast iron pans, and mid-century furniture.</li>
+<li><strong>Get an appraisal</strong> for fine jewelry, art, and antiques before selling them at a garage sale price.</li>
+</ul>
 <h2 id="sellers">What sellers on Find Garage and Yard Sale charge</h2>
 <p>Of ${pricing.listings} sales listed on Find Garage and Yard Sale, ${pricing.priced} mention prices in their listing. ${pricing.oneDollarShare}% of those advertise items at $1 or less, and $${pricing.topPrice} is the price they mention most often.</p>
 <ul>
@@ -272,7 +332,7 @@ const priceGuide = (stats, pricing) => ({
 <li><strong>${pricing.haggling} listings</strong> invite offers or say prices are negotiable.</li>
 <li><strong>${pricing.digital} listings</strong> mention payment apps or cards, such as Venmo or Zelle, as well as cash.</li>
 </ul>
-<p>Mentioning prices and payment options in your listing tells buyers what to expect before they arrive. See <a href="/guides/how-to-post-a-garage-sale-online-free/">how to post your sale for free</a>.</p>
+<p>Mentioning prices and payment options in your listing tells buyers what to expect before they arrive. See <a href="/guides/how-to-post-a-garage-sale-online-free/">how to post your sale for free</a>, or <a href="/garage-sales/">browse sales near you</a> to see how others price their sales.</p>
 <h2 id="day">On the day</h2>
 <ul>
 <li><strong>Expect to haggle.</strong> Many buyers will offer less, so price slightly above your lowest acceptable amount.</li>
@@ -300,13 +360,25 @@ ${appButtons}
       question: "How do I price furniture at a garage sale?",
       answer: "Around 20% to 30% of the retail price for pieces in good condition. Solid wood and well-known brands can go higher.",
     },
+    {
+      question: "How much should I charge for clothes at a garage sale?",
+      answer: "$1 to $5 for adult clothing and 50¢ to $3 for kids' clothing. Coats, boots, and brand names with tags can go higher. Bundling by size helps clothes sell faster.",
+    },
+    {
+      question: "How do I know what something is worth?",
+      answer: "Search sold listings on eBay, not asking prices, to see what people actually paid. Check for makers' marks, and get fine jewelry, art, and antiques appraised.",
+    },
+    {
+      question: "Should I price items or let buyers make offers?",
+      answer: "Price them. Buyers can still haggle, but many won't ask about an unmarked item. Start slightly above the lowest price you'd accept.",
+    },
   ],
 });
 
-export const buildGuides = (listings, states) => {
+export const buildGuides = (listings, states, year = new Date().getUTCFullYear()) => {
   const stats = nationalStats(listings);
   const pricing = pricingStats(listings);
-  return [postGuide(stats), findGuide(stats, states), priceGuide(stats, pricing)].map((guide) => ({
+  return [postGuide(stats), findGuide(stats, states), priceGuide(stats, pricing, year)].map((guide) => ({
     ...guide,
     path: `/guides/${guide.slug}/`,
   }));
