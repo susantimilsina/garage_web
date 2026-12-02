@@ -122,7 +122,9 @@ const SaleDetail = () => {
         title={`${title} - Find Garage & Yard Sale`}
         description={
           description
-            ? `${description.slice(0, 155)}...`
+            ? description.length > 155
+              ? `${description.slice(0, 154).replace(/\s+\S*$/, "")}…`
+              : description
             : `${type} sale - ${address}. ${dateStr}`
         }
         path={`/sale/${id}`}

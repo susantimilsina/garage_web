@@ -192,6 +192,37 @@ const nearbyCities = (city, states) => {
 
 const salesCount = (count) => `${count} ${count === 1 ? "sale" : "sales"}`;
 
+// Bing flags descriptions over 160 characters and Google cuts them off around 155,
+// so drop whole sentences from the end until it fits, and cut at a word only as a last resort
+export const fitDescription = (sentences, max = 155) => {
+  const kept = [...sentences];
+  while (kept.length > 1 && kept.join(" ").length > max) kept.pop();
+  const text = kept.join(" ");
+  return text.length <= max ? text : `${text.slice(0, max - 1).replace(/\s+\S*$/, "")}…`;
+};
+
+const BRAND_SUFFIX = " | Find Garage and Yard Sale";
+// Search results cut titles off around 60 characters, so long place names drop the brand
+export const withBrand = (base, max = 60) => (base.length + BRAND_SUFFIX.length <= max ? `${base}${BRAND_SUFFIX}` : base);
+
+const locationDescription = (place, summary) => {
+  if (summary.upcoming.length) {
+    const count = summary.upcoming.length;
+    return fitDescription([
+      `${count} upcoming garage ${count === 1 ? "sale" : "sales"} in ${place}, starting ${formatDate(saleDates(summary.upcoming[0])[0])}.`,
+      "See dates, times, addresses and photos.",
+      "Browsing and posting are free.",
+    ]);
+  }
+  return fitDescription([
+    `Find garage and yard sales in ${place}.`,
+    summary.lastSaleDate
+      ? `${salesCount(summary.total)} listed here so far, most recently on ${formatDate(summary.lastSaleDate)}.`
+      : `${salesCount(summary.total)} listed here so far.`,
+    "Browsing and posting are free.",
+  ]);
+};
+
 const quickAnswer = (place, summary) => {
   const parts = [];
   if (summary.upcoming.length) {
@@ -558,10 +589,10 @@ ${statsHtml(place, summary)}
     .join("")}<a href="${city.statePath}">All of ${escapeHtml(city.stateName)}</a></div></section>
 ${postSaleHtml}
 ${faqHtml(faq)}`;
-  const title = `Garage Sales in ${place} | Find Garage and Yard Sale`;
+  const title = withBrand(`Garage Sales in ${place}`);
   return layout({
     title,
-    description: `${quickAnswer(place, summary)}`.slice(0, 300),
+    description: locationDescription(place, summary),
     path: city.path,
     crumbs,
     body,
@@ -585,10 +616,10 @@ ${state.cities.length ? `<section><h2>Cities in ${escapeHtml(state.name)}</h2><d
 ${statsHtml(state.name, summary)}
 ${postSaleHtml}
 ${faqHtml(faq)}`;
-  const title = `Garage Sales in ${state.name} | Find Garage and Yard Sale`;
+  const title = withBrand(`Garage Sales in ${state.name}`);
   return layout({
     title,
-    description: quickAnswer(state.name, summary).slice(0, 300),
+    description: locationDescription(state.name, summary),
     path: state.path,
     crumbs,
     body,

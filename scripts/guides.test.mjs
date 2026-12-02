@@ -1,7 +1,15 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { buildGuides, nationalStats, pricingStats, renderGuidePage, renderGuidesIndex } from "./guides.mjs";
-import { buildLocations, renderNotFoundPage } from "./seo-pages.mjs";
+import {
+  buildLocations,
+  fitDescription,
+  renderCityPage,
+  renderDirectoryPage,
+  renderNotFoundPage,
+  renderStatePage,
+  withBrand,
+} from "./seo-pages.mjs";
 
 const TODAY = "2026-11-06";
 
@@ -115,4 +123,48 @@ test("not found page is noindexed and links back into the site", () => {
   assert.ok(html.includes('<meta name="robots" content="noindex, follow">'));
   assert.ok(!html.includes('rel="canonical"'));
   for (const path of ["/sales", "/garage-sales/", "/guides/", "/"]) assert.ok(html.includes(`href="${path}"`));
+});
+
+const meta = (html) => ({
+  title: html.match(/<title>([^<]*)<\/title>/)[1].replace(/&amp;/g, "&"),
+  description: html.match(/<meta name="description" content="([^"]*)">/)[1].replace(/&amp;/g, "&"),
+});
+
+test("descriptions fit Bing and Google limits by dropping whole sentences", () => {
+  assert.equal(fitDescription(["Short one.", "Another."]), "Short one. Another.");
+  const long = fitDescription(["A".repeat(100) + ".", "B".repeat(80) + "."]);
+  assert.equal(long, "A".repeat(100) + ".");
+  const cut = fitDescription([`${"word ".repeat(40)}end.`]);
+  assert.ok(cut.length <= 155 && cut.endsWith("\u2026") && !cut.includes("wor\u2026"));
+  assert.equal(withBrand("Garage Sales in Texas"), "Garage Sales in Texas | Find Garage and Yard Sale");
+  assert.equal(withBrand("Garage Sales in Lake In The Hills, IL"), "Garage Sales in Lake In The Hills, IL");
+});
+
+test("every generated page has a title and description search engines show in full", () => {
+  const future = (id, date, locality, admin_area) => ({
+    ...listing(id, date),
+    status: "Active",
+    location: { ...listing(id, date).location, locality, admin_area },
+  });
+  const withLongNames = [
+    ...LISTINGS,
+    future(10, "2026-12-05", "Lake In The Hills", "IL"),
+    future(11, "2026-12-06", "Lake In The Hills", "IL"),
+    listing(12, "2026-10-10"),
+  ];
+  withLongNames[withLongNames.length - 1].location = { ...withLongNames[0].location, locality: "Shelby Township", admin_area: "MI" };
+  const states = buildLocations(withLongNames, TODAY);
+  const pages = [renderDirectoryPage(states, TODAY)];
+  for (const state of states) {
+    pages.push(renderStatePage(state, TODAY));
+    for (const city of state.cities) pages.push(renderCityPage(city, states, TODAY));
+  }
+  const guides = buildGuides(withLongNames, states);
+  pages.push(renderGuidesIndex(guides, TODAY), ...guides.map((guide) => renderGuidePage(guide, TODAY)));
+  assert.ok(pages.length >= 8);
+  for (const html of pages) {
+    const { title, description } = meta(html);
+    assert.ok(title.length <= 60, `title too long (${title.length}): ${title}`);
+    assert.ok(description.length >= 50 && description.length <= 160, `description is ${description.length}: ${description}`);
+  }
 });
