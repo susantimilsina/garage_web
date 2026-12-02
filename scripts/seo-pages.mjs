@@ -13,6 +13,7 @@ export const MIN_CITY_LISTINGS = 5;
 // sitemap. Kept so those addresses work again; the live sitemap covers the rest.
 export const PUBLISHED_PATHS = [
   "/garage-sales/arizona/tucson/",
+  "/garage-sales/california/glendora/",
   "/garage-sales/florida/merritt-island/",
   "/garage-sales/florida/north-fort-myers/",
   "/garage-sales/maryland/easton/",
