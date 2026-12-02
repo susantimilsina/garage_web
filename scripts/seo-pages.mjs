@@ -441,6 +441,7 @@ details p{margin:0;padding:0 16px 14px;color:#524342}
 .prose table{width:100%;border-collapse:collapse;background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 1px 6px rgba(38,36,55,.1)}
 .prose th,.prose td{text-align:left;padding:10px 14px;border-bottom:1px solid #eee;vertical-align:top}
 .prose th{background:#fdf1e8}
+.prose th[scope=rowgroup]{background:#f6f4f9;font-size:.8rem;text-transform:uppercase;letter-spacing:.05em;color:#5b5870}
 .prose tr:last-child td{border-bottom:0}
 @media(max-width:480px){h1{font-size:26px}.nav-links .hide-sm{display:none}}
 `;

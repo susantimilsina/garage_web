@@ -168,3 +168,17 @@ test("every generated page has a title and description search engines show in fu
     assert.ok(description.length >= 50 && description.length <= 160, `description is ${description.length}: ${description}`);
   }
 });
+
+test("pricing guide answers the pricing searches people make", () => {
+  const states = buildLocations(LISTINGS, TODAY);
+  const guide = buildGuides(LISTINGS, states, 2026).find((g) => g.slug === "how-to-price-garage-sale-items");
+  const html = renderGuidePage(guide, TODAY);
+  assert.equal(guide.title, "Garage Sale Pricing Guide 2026: How to Price Items");
+  assert.equal(guide.path, "/guides/how-to-price-garage-sale-items/", "the address stays the same");
+  assert.match(guide.description, /^A 2026 garage sale price list for \d+ common items/);
+  for (const section of ['id="formula"', 'id="steps"', 'id="worth"', "tag sales", "Lamps", "Bikes", 'scope="rowgroup"']) {
+    assert.ok(html.includes(section), `missing ${section}`);
+  }
+  assert.ok(guide.faq.length >= 7);
+  assert.ok(html.includes("How much should I charge for clothes at a garage sale?"));
+});
