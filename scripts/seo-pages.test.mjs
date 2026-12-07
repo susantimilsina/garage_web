@@ -236,7 +236,7 @@ test("a city with nothing coming up shows upcoming sales elsewhere in its state"
   const html = renderCityPage(waco, states, TODAY);
   assert.ok(html.includes("No upcoming sales here right now"));
   assert.ok(html.includes("Upcoming sales elsewhere in Texas"));
-  assert.ok(html.includes('href="/sale/50"') && html.includes('href="/sale/51"'));
+  assert.ok(html.includes('href="/garage-sale/50/"') && html.includes('href="/garage-sale/51/"'));
   assert.ok(html.includes('href="/garage-sales/texas/"'));
   const austin = states[0].cities.find((city) => city.name === "Austin");
   assert.ok(!renderCityPage(austin, states, TODAY).includes("elsewhere in Texas"), "only when the city has none");

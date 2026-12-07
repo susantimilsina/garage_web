@@ -74,7 +74,7 @@ export const formatDate = (isoDate) => {
   return `${MONTH_NAMES[date.getUTCMonth()]} ${date.getUTCDate()}, ${date.getUTCFullYear()}`;
 };
 
-const formatTime = (time) => {
+export const formatTime = (time) => {
   const match = /^(\d{1,2}):(\d{2})/.exec(time || "");
   if (!match) return null;
   const hours = Number(match[1]);
@@ -87,12 +87,15 @@ const isCancelled = (listing) =>
     [listing.title, listing.location?.throughfare, listing.location?.address_line].filter(Boolean).join(" ")
   );
 
+// Each upcoming sale has its own static page, built by sale-pages.mjs
+export const salePath = (listing) => `/garage-sale/${encodeURIComponent(listing.id)}/`;
+
 export const isUpcoming = (listing, today) =>
   listing.status === "Active" &&
   !isCancelled(listing) &&
   saleDates(listing).some((date) => date >= today);
 
-const streetAddress = (listing) => {
+export const streetAddress = (listing) => {
   const location = listing.location || {};
   return [location.address_line, location.sub_throughfare, location.throughfare]
     .map((part) => (part || "").trim())
@@ -109,7 +112,7 @@ const topCounts = (values, limit) => {
     .map(([value]) => value);
 };
 
-const listLocation = (listing) => {
+export const listLocation = (listing) => {
   const location = listing.location || {};
   const stateCode = (location.admin_area || "").trim().toUpperCase();
   const cityRaw = (location.locality || "").trim();
@@ -295,12 +298,12 @@ const saleTime = (listing, today) => {
   return `${formatDate(slot.date.slice(0, 10))}${hours}`;
 };
 
-const ICONS = {
+export const ICONS = {
   calendar: '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',
   pin: '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.5"/></svg>',
 };
 
-const saleImage = (listing, { full = false } = {}) => {
+export const saleImage = (listing, { full = false } = {}) => {
   const image = (listing.images || [])[0];
   const url = full ? image?.file || image?.thumbnail : image?.thumbnail || image?.file;
   return /^https:\/\//.test(url || "") ? url : null;
@@ -314,7 +317,7 @@ const saleImageHtml = (listing) => {
 };
 
 // Only upcoming sales are listed, so past sales' addresses stay off these pages
-const upcomingHtml = (summary, today) => {
+export const upcomingHtml = (summary, today) => {
   if (!summary.upcoming.length) {
     return `<div class="card empty"><h3>No upcoming sales here right now</h3><p>New sales are added often. You can <a href="/sales">browse sales in other areas</a> or post your own for free.</p></div>`;
   }
@@ -323,12 +326,12 @@ const upcomingHtml = (summary, today) => {
     const street = streetAddress(listing);
     const town = place?.city ? `${place.city}, ${place.stateCode}` : place?.stateCode;
     const address = escapeHtml([street, town].filter(Boolean).join(", "));
-    return `<a class="card sale" href="/sale/${encodeURIComponent(listing.id)}"><div class="sale-image">${saleImageHtml(listing)}<span class="chip chip-green">${escapeHtml(listing.type)}</span></div><div class="sale-body"><h3>${escapeHtml(listing.title)}</h3><p class="line line-red">${ICONS.calendar}<span>${escapeHtml(saleTime(listing, today))}</span></p><p class="line line-green">${ICONS.pin}<span>${address}</span></p></div></a>`;
+    return `<a class="card sale" href="${salePath(listing)}"><div class="sale-image">${saleImageHtml(listing)}<span class="chip chip-green">${escapeHtml(listing.type)}</span></div><div class="sale-body"><h3>${escapeHtml(listing.title)}</h3><p class="line line-red">${ICONS.calendar}<span>${escapeHtml(saleTime(listing, today))}</span></p><p class="line line-green">${ICONS.pin}<span>${address}</span></p></div></a>`;
   });
   return `<div class="grid">${cards.join("")}</div>`;
 };
 
-const eventSchema = (listing, stateCode) => {
+export const eventSchema = (listing, stateCode) => {
   const dates = saleDates(listing);
   const place = listLocation(listing);
   const street = streetAddress(listing);
@@ -342,7 +345,7 @@ const eventSchema = (listing, stateCode) => {
     endDate: dates.at(-1),
     eventStatus: "https://schema.org/EventScheduled",
     eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
-    url: absolute(`/sale/${listing.id}`),
+    url: absolute(salePath(listing)),
     ...(saleImage(listing, { full: true }) ? { image: [saleImage(listing, { full: true })] } : {}),
     location: {
       "@type": "Place",
@@ -459,10 +462,17 @@ details p{margin:0;padding:0 16px 14px;color:#524342}
 .prose th{background:#fdf1e8}
 .prose th[scope=rowgroup]{background:#f6f4f9;font-size:.8rem;text-transform:uppercase;letter-spacing:.05em;color:#5b5870}
 .prose tr:last-child td{border-bottom:0}
+.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin-top:16px}
+.gallery img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:14px;background:#FFF8F7}
+.facts{display:grid;gap:12px}
+.facts .line{font-size:16px;color:#1A1A1A;margin:0}
+.facts .label{display:block;font-size:13px;color:#524342}
+.desc{white-space:pre-line}
+.ended{background:#FFF4E5;border-color:#F5D9A8}
 @media(max-width:480px){h1{font-size:26px}.nav-links .hide-sm{display:none}}
 `;
 
-export const layout = ({ title, description, path, crumbs, body, schemas, robots = "index, follow" }) => `<!DOCTYPE html>
+export const layout = ({ title, description, path, crumbs, body, schemas, robots = "index, follow", image }) => `<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -477,8 +487,8 @@ ${robots.startsWith("noindex") ? "" : `<link rel="canonical" href="${absolute(pa
 <meta property="og:title" content="${escapeHtml(title)}">
 <meta property="og:description" content="${escapeHtml(description)}">
 <meta property="og:url" content="${absolute(path)}">
-<meta property="og:image" content="${absolute("/logo.png")}">
-<meta name="twitter:card" content="summary">
+<meta property="og:image" content="${escapeHtml(image || absolute("/logo.png"))}">
+<meta name="twitter:card" content="${image ? "summary_large_image" : "summary"}">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Merriweather:wght@700&family=Rethink+Sans:wght@400;500;600&display=swap">
