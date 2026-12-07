@@ -127,7 +127,8 @@ const SaleDetail = () => {
               : description
             : `${type} sale - ${address}. ${dateStr}`
         }
-        path={`/sale/${id}`}
+        // Upcoming sales also have a static page built for search engines; that one is the main copy
+        path={expired ? `/sale/${id}` : `/garage-sale/${encodeURIComponent(id)}/`}
         noIndex={expired}
         image={
           fallbackImages[0]?.startsWith("http") ? fallbackImages[0] : undefined

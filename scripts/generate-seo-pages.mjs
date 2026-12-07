@@ -11,6 +11,7 @@ import {
   renderStatePage,
 } from "./seo-pages.mjs";
 import { buildGuides, renderGuidePage, renderGuidesIndex } from "./guides.mjs";
+import { buildSalePages, renderSalePage } from "./sale-pages.mjs";
 import { pingIndexNow, sitemapUrls } from "./indexnow.mjs";
 
 const API_URL = process.env.SEO_API_URL || "https://api.findgarageandyardsale.com/api/v1/garage/yard/sales/";
@@ -81,6 +82,13 @@ const main = async () => {
     }
   }
 
+  // Upcoming sales go in the sitemap; recently ended ones get a noindex page only
+  const salePages = buildSalePages(listings, today, new Set(paths));
+  for (const page of salePages) {
+    await writePage(outDir, page.path, renderSalePage(page, salePages, today));
+  }
+  const upcomingSalePaths = salePages.filter((page) => page.upcoming).map((page) => page.path);
+
   const guides = buildGuides(listings, states);
   await writePage(outDir, "/guides/", renderGuidesIndex(guides, today));
   paths.push("/guides/");
@@ -89,11 +97,14 @@ const main = async () => {
     paths.push(guide.path);
   }
   await writeFile(join(outDir, "404.html"), renderNotFoundPage());
-  const sitemapXml = renderSitemap([...CORE_PATHS, ...paths]);
+  const sitemapXml = renderSitemap([...CORE_PATHS, ...paths, ...upcomingSalePaths]);
   await writeFile(join(outDir, "sitemap.xml"), sitemapXml);
 
   const cityCount = states.reduce((sum, state) => sum + state.cities.length, 0);
-  console.log(`SEO pages: ${listings.length} listings, ${states.length} states, ${cityCount} cities, ${guides.length} guides`);
+  console.log(
+    `SEO pages: ${listings.length} listings, ${states.length} states, ${cityCount} cities, ${guides.length} guides, ` +
+      `${upcomingSalePaths.length} upcoming sale pages, ${salePages.length - upcomingSalePaths.length} ended sale pages`
+  );
 
   // Amplify sets AWS_BRANCH, so local builds and other branches never ping
   await pingIndexNow({ branch: process.env.AWS_BRANCH, sitemapXml });
