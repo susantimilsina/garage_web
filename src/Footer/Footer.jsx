@@ -8,7 +8,7 @@ import { Link } from "react-router-dom";
 import { APP_STORE_URL, PLAY_STORE_URL } from "../common/constants";
 
 const socialLinks = [
-  { icon: facebook, name: "Facebook", href: "https://www.facebook.com/profile.php?id=61570867119849" },
+  { icon: facebook, name: "Facebook", href: "https://www.facebook.com/profile.php?id=61576325501905" },
   { icon: instagram, name: "Instagram", href: "https://www.instagram.com/garageyardsale/" },
   { icon: twitter, name: "Twitter", href: "https://x.com/findgarageyard" },
   { icon: linkedin, name: "LinkedIn", href: "https://www.linkedin.com/in/find-garage-and-yard-sale-179635343/" },
