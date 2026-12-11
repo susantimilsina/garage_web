@@ -453,10 +453,119 @@ ${appButtons}
   ],
 });
 
+// How sellers labeled their sales, and what kinds of sale they described
+export const saleTypeStats = (listings) => {
+  const texts = listings.map(listingText);
+  const count = (pattern) => texts.filter((text) => pattern.test(text)).length;
+  const types = tally(listings.map((listing) => String(listing.type || "").toLowerCase()));
+  const total = listings.length || 1;
+  return {
+    listings: listings.length,
+    garageShare: percent(types.get("garage") || 0, total),
+    yardShare: percent(types.get("yard") || 0, total),
+    estate: count(/\bestate\b/),
+    moving: count(/\bmoving\b/),
+    multiFamily: count(/multi[\s-]?family/),
+    community: count(/\bneighborhood\b|\bcommunity\b/),
+  };
+};
+
+const typesGuide = (types) => ({
+  slug: "garage-sale-vs-yard-sale-vs-estate-sale",
+  title: "Garage Sale vs Yard Sale vs Estate Sale: Key Differences",
+  description:
+    "Garage and yard sales are the same kind of sale held in different spots. An estate sale sells a whole household, often run by a company. See how they compare.",
+  answer:
+    "Garage sales and yard sales are the same thing: a household selling things it no longer needs for a day or two, in the garage or out on the lawn. An estate sale is bigger. It sells most of a home's contents, often after a move or a death, and is usually run by a professional company inside the house.",
+  body: () => `<div class="prose">
+<nav class="toc" aria-label="On this page"><strong>On this page</strong><ul>
+<li><a href="#compare">Side by side</a></li><li><a href="#garage-yard">Garage sale vs yard sale</a></li><li><a href="#estate">What makes an estate sale different</a></li><li><a href="#other">Other kinds of sales</a></li><li><a href="#which">Which kind should you hold?</a></li><li><a href="#buyers">Tips for buyers</a></li><li><a href="#find">Find or post any kind of sale</a></li></ul></nav>
+<h2 id="compare">Side by side</h2>
+<div class="table-wrap"><table>
+<thead><tr><th scope="col"></th><th scope="col">Garage sale</th><th scope="col">Yard sale</th><th scope="col">Estate sale</th></tr></thead>
+<tbody>
+<tr><th scope="row">Who runs it</th><td>The household</td><td>The household</td><td>Often an estate sale company, sometimes the family</td></tr>
+<tr><th scope="row">Where</th><td>Garage and driveway</td><td>Lawn, porch, or driveway</td><td>Inside the whole house, sometimes the garage too</td></tr>
+<tr><th scope="row">What's for sale</th><td>Things the family no longer needs</td><td>Things the family no longer needs</td><td>Most of the household: furniture, kitchenware, art, jewelry, tools, and collectibles</td></tr>
+<tr><th scope="row">Prices</th><td>Low, and many items cost a dollar or less</td><td>Low, and many items cost a dollar or less</td><td>Higher and closer to resale value, often cut on the last day</td></tr>
+<tr><th scope="row">How long</th><td>Usually one or two days</td><td>Usually one or two days</td><td>Usually two or three days, often starting Thursday or Friday</td></tr>
+<tr><th scope="row">Haggling</th><td>Expected</td><td>Expected</td><td>Limited at first, more likely on the last day</td></tr>
+<tr><th scope="row">Best for buyers looking for</th><td>Bargains and everyday items</td><td>Bargains and everyday items</td><td>Furniture, antiques, and collectibles</td></tr>
+</tbody>
+</table></div>
+<h2 id="garage-yard">Garage sale vs yard sale</h2>
+<p>A garage sale and a yard sale are two names for the same kind of sale. The difference is mostly where the tables are set up: in the garage and driveway, or out on the lawn. Which name people use also depends on where they live and what they grew up saying.</p>
+<p>Sellers on Find Garage and Yard Sale choose garage or yard when they post. Of ${types.listings} sales listed, ${types.garageShare}% were posted as garage sales and ${types.yardShare}% as yard sales, and buyers can expect the same kind of sale from both.</p>
+<h2 id="estate">What makes an estate sale different</h2>
+<ul>
+<li><strong>It sells a whole household.</strong> Estate sales usually happen when someone is downsizing, moving into care, or has died, and the family needs to clear the home.</li>
+<li><strong>It's often run by a company.</strong> An estate sale company sorts, prices, and displays everything, advertises the sale, and runs it on the day in return for a share of the sales.</li>
+<li><strong>It happens inside the house.</strong> Buyers walk through the rooms, and nearly everything in them is for sale.</li>
+<li><strong>Prices are higher.</strong> Items are priced closer to what they'd sell for secondhand online or in a shop. Many sales cut prices on the last day.</li>
+<li><strong>Entry can be controlled.</strong> Popular sales may hand out numbers or keep a sign-up list so people enter in order.</li>
+<li><strong>Everything is sold as is.</strong> Buyers usually take larger items away themselves, so bring help and measurements for furniture.</li>
+</ul>
+<p>Not every estate sale uses a company. Families sometimes run their own, which works like a large garage sale with more to choose from. On Find Garage and Yard Sale, ${types.estate} of ${types.listings} listings mention an estate sale in their title or description.</p>
+<h2 id="other">Other kinds of sales</h2>
+<ul>
+<li><strong>Moving sale:</strong> a garage or yard sale held before a move, often with furniture and larger items. ${types.moving} listings on Find Garage and Yard Sale mention moving.</li>
+<li><strong>Multi-family sale:</strong> several households selling together at one address, so there's more to see. ${types.multiFamily} listings describe themselves as multi-family.</li>
+<li><strong>Neighborhood or community sale:</strong> many homes on the same street or in the same area hold sales on the same day. ${types.community} listings mention a neighborhood or community sale.</li>
+<li><strong>Tag sale:</strong> another name for a garage sale, common in parts of the Northeast.</li>
+<li><strong>Rummage sale:</strong> often a donated-goods sale run by a church, school, or club to raise money, though some people use the name for any garage sale.</li>
+<li><strong>Flea market:</strong> many vendors selling from stalls at a set place, rather than one household selling from home.</li>
+</ul>
+<h2 id="which">Which kind should you hold?</h2>
+<ul>
+<li><strong>Hold a garage or yard sale</strong> if you're clearing out some things and are happy to price them low. You run it yourself and keep everything you make.</li>
+<li><strong>Consider an estate sale company</strong> if you need to empty a whole home, have valuable furniture, antiques, or collectibles, or don't have the time to run a sale. Ask what share they take and what happens to unsold items.</li>
+<li><strong>Run your own estate-style sale</strong> if you have a full house to clear but mostly everyday items. Open the house, price everything, and plan a discount on the last day.</li>
+</ul>
+<p>For pricing help, see the <a href="/guides/how-to-price-garage-sale-items/">garage sale pricing guide</a>.</p>
+<h2 id="buyers">Tips for buyers</h2>
+<ul>
+<li><strong>Garage and yard sales:</strong> go early for the best choice, bring small bills, and expect to haggle.</li>
+<li><strong>Estate sales:</strong> go on the first day for the best items, or the last day for the lowest prices. Check how the sale takes payment, and bring help and measurements for furniture.</li>
+<li><strong>Any sale:</strong> check the dates and hours before you set off, and plan a route if several sales are near each other.</li>
+</ul>
+<h2 id="find">Find or post any kind of sale</h2>
+<p>On <a href="/sales">Find Sales</a>, you can filter by sale type: all, garage, yard, or estate. You can also <a href="/garage-sales/">browse sales by state and city</a> or read <a href="/guides/how-to-find-garage-sales-near-me/">how to find garage sales near you</a>.</p>
+<p>Holding a sale of your own? <a href="/guides/how-to-post-a-garage-sale-online-free/">Post it free in the app</a>. Choose garage or yard as the sale type. For an estate or moving sale, say so in the title, such as "Estate sale: whole house of furniture and tools", so buyers know what to expect.</p>
+${appButtons}
+</div>`,
+  faq: [
+    {
+      question: "Is a yard sale the same as a garage sale?",
+      answer: "Yes. Both are a household selling things it no longer needs, usually for a day or two. A garage sale is set up in the garage or driveway and a yard sale on the lawn, but buyers can expect the same kinds of items and prices.",
+    },
+    {
+      question: "What is the difference between an estate sale and a garage sale?",
+      answer: "An estate sale sells most of a home's contents, usually inside the house, and is often run by a professional company. A garage sale is smaller, run by the household, and sells only the things they no longer need.",
+    },
+    {
+      question: "Are estate sales more expensive than garage sales?",
+      answer: "Usually, yes. Estate sale prices are closer to resale value, while garage sale prices are low and many items cost a dollar or less. Estate sales often cut prices on the last day.",
+    },
+    {
+      question: "What is a tag sale?",
+      answer: "A tag sale is another name for a garage sale. The name is common in parts of the Northeast.",
+    },
+    {
+      question: "Which is more common, garage sales or yard sales?",
+      answer: `On Find Garage and Yard Sale, ${types.garageShare}% of ${types.listings} sales were posted as garage sales and ${types.yardShare}% as yard sales.`,
+    },
+    {
+      question: "Can I post an estate sale on Find Garage and Yard Sale?",
+      answer: "Yes, and it's free. Choose garage or yard as the sale type in the app, and say it's an estate sale in the title so buyers know what to expect.",
+    },
+  ],
+});
+
 export const buildGuides = (listings, states, year = new Date().getUTCFullYear()) => {
   const stats = nationalStats(listings);
   const pricing = pricingStats(listings);
-  return [postGuide(stats), findGuide(stats, states), priceGuide(stats, pricing, year), socialGuide(stats)].map((guide) => ({
+  const types = saleTypeStats(listings);
+  return [postGuide(stats), findGuide(stats, states), priceGuide(stats, pricing, year), socialGuide(stats), typesGuide(types)].map((guide) => ({
     ...guide,
     path: `/guides/${guide.slug}/`,
   }));

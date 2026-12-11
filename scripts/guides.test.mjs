@@ -72,6 +72,29 @@ test("posting guide matches the app's limits and says posting is free", () => {
   assert.ok(html.includes("Posting is free"));
 });
 
+test("sale types guide uses listing data and links to the other guides", () => {
+  const typed = [
+    ...LISTINGS,
+    { ...listing(6, "2026-10-03"), type: "Yard", title: "Multi-family estate sale", description: "Moving, everything goes" },
+    { ...listing(7, "2026-10-03"), type: "Yard", description: "Neighborhood sale" },
+  ];
+  const guides = buildGuides(typed, buildLocations(typed, TODAY));
+  const types = guides.find((guide) => guide.slug === "garage-sale-vs-yard-sale-vs-estate-sale");
+  assert.ok(types, "sale types guide is built");
+  assert.equal(types.path, "/guides/garage-sale-vs-yard-sale-vs-estate-sale/");
+  const html = renderGuidePage(types, TODAY);
+  // 5 of 7 listings are garage sales, 2 are yard sales
+  assert.ok(html.includes("Of 7 sales listed, 71% were posted as garage sales and 29% as yard sales"));
+  assert.ok(html.includes("1 of 7 listings mention an estate sale"));
+  assert.ok(html.includes("1 listings on Find Garage and Yard Sale mention moving"));
+  assert.ok(html.includes("1 listings describe themselves as multi-family"));
+  assert.ok(html.includes("1 listings mention a neighborhood or community sale"));
+  for (const href of ["/sales", "/garage-sales/", "/guides/how-to-price-garage-sale-items/", "/guides/how-to-post-a-garage-sale-online-free/"]) {
+    assert.ok(html.includes(`href="${href}"`), `links to ${href}`);
+  }
+  assert.ok(renderGuidesIndex(guides, TODAY).includes(types.path));
+});
+
 test("finding guide links to sales, locations, and states", () => {
   const states = buildLocations(LISTINGS, TODAY);
   const [, find] = buildGuides(LISTINGS, states);
@@ -187,7 +210,7 @@ test("pricing guide answers the pricing searches people make", () => {
 test("Facebook and online groups guide covers each place people look", () => {
   const states = buildLocations(LISTINGS, TODAY);
   const guides = buildGuides(LISTINGS, states);
-  assert.equal(guides.length, 4);
+  assert.equal(guides.length, 5);
   const guide = guides.find((g) => g.slug === "how-to-find-yard-sales-on-facebook");
   const html = renderGuidePage(guide, TODAY);
   assert.equal(guide.path, "/guides/how-to-find-yard-sales-on-facebook/");
