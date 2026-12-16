@@ -7,6 +7,7 @@ import {
   renderCityPage,
   renderDirectoryPage,
   renderNotFoundPage,
+  renderDeleteAccountPage,
   renderStatePage,
   withBrand,
 } from "./seo-pages.mjs";
@@ -225,4 +226,14 @@ test("Facebook and online groups guide covers each place people look", () => {
   const find = guides.find((g) => g.slug === "how-to-find-garage-sales-near-me");
   assert.equal(find.title, "How to Find Garage and Yard Sales Near You");
   assert.ok(renderGuidePage(find, TODAY).includes(`href="${guide.path}"`));
+});
+
+test("delete account page explains both ways to delete and what is kept", () => {
+  const html = renderDeleteAccountPage();
+  assert.match(html, /<meta property="og:url" content="https:\/\/findgarageandyardsale.com\/delete-account\/">/);
+  assert.match(html, /noindex, follow/);
+  assert.match(html, /Delete Account<\/strong>/);
+  assert.match(html, /mailto:admin@findgarageandyardsale.com/);
+  assert.match(html, /Sales you posted are not deleted automatically/);
+  assert.match(html, /href="\/delete-account\/">Delete Account<\/a>/);
 });

@@ -63,6 +63,11 @@ const Footer = () => {
                   Terms of Use
                 </Link>
               </li>
+              <li>
+                <a href="/delete-account/" className="hover:underline text-white/90">
+                  Delete Account
+                </a>
+              </li>
             </ul>
           </div>
 
