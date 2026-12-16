@@ -510,7 +510,7 @@ ${schemas.map(jsonLd).join("\n")}
 ${body}
 </main>
 <footer class="foot"><div class="wrap">
-<a href="/sales">Find Sales</a><a href="/garage-sales/">Browse by Location</a><a href="/guides/">Guides</a><a href="/privacy-policy">Privacy Policy</a><a href="/terms-and-conditions">Terms of Use</a>
+<a href="/sales">Find Sales</a><a href="/garage-sales/">Browse by Location</a><a href="/guides/">Guides</a><a href="/privacy-policy">Privacy Policy</a><a href="/terms-and-conditions">Terms of Use</a><a href="/delete-account/">Delete Account</a>
 <p>Find Garage and Yard Sale. Free to browse and free to post.</p>
 </div></footer>
 </body>
@@ -537,6 +537,47 @@ export const renderNotFoundPage = () =>
 <a class="card" href="/guides/"><h3>Guides</h3><span class="place-count">How to find, price, and post sales</span></a>
 <a class="card" href="/"><h3>Home</h3><span class="place-count">Go to the home page</span></a>
 </div></section>`,
+    schemas: [],
+  });
+
+export const DELETE_ACCOUNT_EMAIL = "admin@findgarageandyardsale.com";
+
+export const renderDeleteAccountPage = () =>
+  layout({
+    title: "Delete Your Account | Find Garage and Yard Sale",
+    description:
+      "How to delete your Find Garage and Yard Sale account and data, in the app or by email, and what is deleted.",
+    path: "/delete-account/",
+    robots: "noindex, follow",
+    crumbs: [
+      { name: "Home", path: "/" },
+      { name: "Delete Your Account", path: "/delete-account/" },
+    ],
+    body: `<h1>Delete your Find Garage and Yard Sale account</h1>
+<p class="answer">You can delete your account at any time, in the app or by email. This page applies to the Find Garage and Yard Sale app on iPhone and Android, developed by Find Garage and Yard Sale.</p>
+</div>
+<section class="prose">
+<h2>Option 1: Delete it in the app</h2>
+<ol>
+<li>Open the Find Garage and Yard Sale app and sign in.</li>
+<li>Go to the <strong>Account</strong> tab.</li>
+<li>Tap <strong>Delete Account</strong>, then confirm.</li>
+</ol>
+<p>Your account is deleted straight away and you are signed out.</p>
+<h2>Option 2: Ask us by email</h2>
+<p>If you no longer have the app, email <a href="mailto:${DELETE_ACCOUNT_EMAIL}?subject=Delete%20my%20account">${DELETE_ACCOUNT_EMAIL}</a> from the email address you signed up with, with the subject "Delete my account". We will delete the account within 30 days and reply to confirm.</p>
+<h2>What is deleted</h2>
+<ul>
+<li>Your account and sign-in details: name, email address, phone number and password.</li>
+<li>Your profile, including your saved location. Ask us by email if you also want your profile photo file removed.</li>
+</ul>
+<h2>What is kept</h2>
+<ul>
+<li><strong>Sales you posted are not deleted automatically.</strong> They stay without your name. To remove them, delete each sale in the app before deleting your account, or list them in your email and we will remove them too.</li>
+<li>Records we must keep by law, such as payment records, if any, are kept for as long as the law requires.</li>
+</ul>
+<p>To delete only some of your data, such as one sale or your phone number, edit or delete it in the app, or email us and say what you want removed. See our <a href="/privacy-policy">Privacy Policy</a> for more.</p>
+</section>`,
     schemas: [],
   });
 

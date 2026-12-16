@@ -5,6 +5,7 @@ import {
   SITE_URL,
   buildLocations,
   renderCityPage,
+  renderDeleteAccountPage,
   renderDirectoryPage,
   renderNotFoundPage,
   renderSitemap,
@@ -97,6 +98,8 @@ const main = async () => {
     paths.push(guide.path);
   }
   await writeFile(join(outDir, "404.html"), renderNotFoundPage());
+  // Linked from the Play Store data safety form; noindex and kept out of the sitemap
+  await writePage(outDir, "/delete-account/", renderDeleteAccountPage());
   const sitemapXml = renderSitemap([...CORE_PATHS, ...paths, ...upcomingSalePaths]);
   await writeFile(join(outDir, "sitemap.xml"), sitemapXml);
 
