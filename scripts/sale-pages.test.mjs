@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { ENDED_PAGE_DAYS, buildSalePages, renderSalePage } from "./sale-pages.mjs";
+import { ENDED_PAGE_DAYS, buildSalePages, nextdoorShareUrl, renderSalePage } from "./sale-pages.mjs";
 
 const TODAY = "2026-11-04";
 const AUSTIN = "/garage-sales/texas/austin/";
@@ -97,6 +97,7 @@ test("an ended sale page is noindex and leaves out the street address", () => {
   const listings = [sale({ id: 2, ...pastSlot(addDays(-3)) }), sale({ id: 9, title: "Next weekend sale" })];
   const pages = buildSalePages(listings, TODAY, LOCATIONS);
   const html = renderSalePage(pages.find((page) => !page.upcoming), pages, TODAY);
+  assert.doesNotMatch(html, /Share to Nextdoor/);
   assert.ok(html.includes('<meta name="robots" content="noindex, follow">'));
   assert.ok(!html.includes('rel="canonical"'));
   assert.ok(html.includes("is over or no longer available"));
@@ -118,4 +119,15 @@ test("a cancelled sale with a future date is not treated as upcoming", () => {
   const pages = buildSalePages([sale({ title: "CANCELLED moving sale" })], TODAY, LOCATIONS);
   assert.equal(pages.length, 1);
   assert.equal(pages[0].upcoming, false);
+});
+
+test("an upcoming sale page links to Nextdoor's share composer with the sale URL", () => {
+  const url = new URL(nextdoorShareUrl("Garage sale in Austin, TX on Sat.", "https://findgarageandyardsale.com/garage-sale/1/"));
+  assert.equal(url.origin + url.pathname, "https://nextdoor.com/sharekit/");
+  assert.equal(url.searchParams.get("source"), "findgarageandyardsale");
+  assert.equal(url.searchParams.get("body"), "Garage sale in Austin, TX on Sat. https://findgarageandyardsale.com/garage-sale/1/");
+  const pages = buildSalePages([sale()], TODAY, LOCATIONS);
+  const html = renderSalePage(pages[0], pages, TODAY);
+  assert.match(html, /href="https:\/\/nextdoor\.com\/sharekit\/\?source=findgarageandyardsale&amp;body=[^"]+findgarageandyardsale\.com%2Fgarage-sale%2F/);
+  assert.match(html, />Share to Nextdoor<\/a>/);
 });

@@ -6,6 +6,7 @@ import {
   ICONS,
   PLAY_STORE_URL,
   US_STATES,
+  absolute,
   breadcrumbSchema,
   escapeHtml,
   eventSchema,
@@ -119,6 +120,12 @@ const moreSales = (page, pages, today) => {
 
 const appButtons = `<a class="btn" href="${escapeHtml(APP_STORE_URL)}">Get it on iPhone</a><a class="btn" href="${escapeHtml(PLAY_STORE_URL)}">Get it on Android</a>`;
 
+// Nextdoor's open Share Plugin: a plain link, no script or API key.
+// https://developer.nextdoor.com/reference/share-plugin
+export const nextdoorShareUrl = (text, url) =>
+  // encodeURIComponent, not URLSearchParams: spaces must be %20, which Nextdoor's examples use
+  `https://nextdoor.com/sharekit/?source=findgarageandyardsale&body=${encodeURIComponent(`${text} ${url}`.slice(0, 1500))}`;
+
 const renderUpcoming = (page, pages, today) => {
   const { listing, place } = page;
   const title = listing.title || saleKind(listing);
@@ -150,7 +157,8 @@ ${gallery.length ? `<div class="gallery">${gallery
 <p class="line"><span><span class="label">Type</span>${escapeHtml(saleKind(listing))}</span></p>
 ${categories.length ? `<p class="line"><span><span class="label">What's for sale</span>${escapeHtml(categories.join(", "))}</span></p>` : ""}
 </div>
-<p class="cta-row"><a class="btn" href="${escapeHtml(directionsUrl(listing, address))}" rel="nofollow">Get directions</a> <a class="btn" href="/sale/${encodeURIComponent(listing.id)}">View on the map</a></p></section>
+<p class="cta-row"><a class="btn" href="${escapeHtml(directionsUrl(listing, address))}" rel="nofollow">Get directions</a> <a class="btn" href="/sale/${encodeURIComponent(listing.id)}">View on the map</a></p>
+<p class="share-row">Tell your neighbors: <a class="btn btn-outline" href="${escapeHtml(nextdoorShareUrl(`${saleKind(listing)} in ${place.label} on ${firstSlot}.`, absolute(salePath(listing))))}" target="_blank" rel="noopener nofollow">Share to Nextdoor</a></p></section>
 ${description ? `<section><h2>About this sale</h2><p class="card desc">${escapeHtml(description)}</p></section>` : ""}
 ${more.length ? `<section><h2>More upcoming sales near ${escapeHtml(place.label)}</h2>
 ${upcomingHtml({ upcoming: more }, today)}
