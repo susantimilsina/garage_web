@@ -5,7 +5,7 @@ const SeoHead = ({
   title,
   description,
   path = "",
-  image = `${SITE_URL}/logo-share.png`,
+  image = `${SITE_URL}/logo.png`,
   noIndex = false,
   faqSchema,
   breadcrumbItems = [],

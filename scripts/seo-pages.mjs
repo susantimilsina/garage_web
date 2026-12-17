@@ -313,7 +313,7 @@ const saleImageHtml = (listing) => {
   const url = saleImage(listing);
   return url
     ? `<img src="${escapeHtml(url)}" alt="${escapeHtml(listing.title)}" width="640" height="400" loading="lazy" decoding="async">`
-    : `<img class="placeholder" src="/sale-placeholder.png" alt="" width="96" height="96" loading="lazy">`;
+    : `<img class="placeholder" src="/logo.png" alt="" width="96" height="96" loading="lazy">`;
 };
 
 // Only upcoming sales are listed, so past sales' addresses stay off these pages
@@ -394,7 +394,7 @@ h1,h2{font-family:Merriweather,Georgia,serif;color:#262437}
 .nav{background:#fff;box-shadow:0 1px 4px rgba(38,36,55,.1)}
 .nav .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:64px}
 .logo{display:flex;align-items:center;text-decoration:none}
-.logo img{display:block;width:48px;height:48px;object-fit:contain;border-radius:8px}
+.logo img{display:block;width:48px;height:48px;object-fit:contain}
 .nav-links{display:flex;align-items:center;gap:8px;font-weight:500;font-size:15px}
 .nav-links a{color:#262437;text-decoration:none;padding:6px 8px}
 .nav-links a.pill{background:#255099;color:#fff;border-radius:999px;padding:6px 16px}
@@ -490,7 +490,7 @@ ${robots.startsWith("noindex") ? "" : `<link rel="canonical" href="${absolute(pa
 <meta property="og:title" content="${escapeHtml(title)}">
 <meta property="og:description" content="${escapeHtml(description)}">
 <meta property="og:url" content="${absolute(path)}">
-<meta property="og:image" content="${escapeHtml(image || absolute("/logo-share.png"))}">
+<meta property="og:image" content="${escapeHtml(image || absolute("/logo.png"))}">
 <meta name="twitter:card" content="${image ? "summary_large_image" : "summary"}">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
