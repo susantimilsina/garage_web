@@ -17,6 +17,7 @@ import {
   getSaleImages,
   getSaleThumbnail,
   isSaleExpired,
+  nextdoorShareUrl,
 } from "../../utils/saleHelpers";
 import { APP_STORE_URL, PLAY_STORE_URL } from "../../common/constants";
 import play_store from "../../assets/play_store.png";
@@ -247,6 +248,20 @@ const SaleDetail = () => {
                     </span>
                   ))}
                 </div>
+              )}
+
+              {!expired && (
+                <p className="flex flex-wrap items-center gap-3 mb-6 text-brand-light-text-color font-rethink">
+                  <span>Tell your neighbors:</span>
+                  <a
+                    href={nextdoorShareUrl(sale, `https://findgarageandyardsale.com/sale/${encodeURIComponent(id)}`)}
+                    target="_blank"
+                    rel="noopener noreferrer nofollow"
+                    className="inline-block px-4 py-2 border-2 border-brand-blue text-brand-blue font-semibold rounded-full hover:bg-brand-blue hover:text-white transition-colors"
+                  >
+                    Share to Nextdoor
+                  </a>
+                </p>
               )}
 
               {description && (
