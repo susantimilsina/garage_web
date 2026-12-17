@@ -182,3 +182,20 @@ export const getDefaultDateRange = () => {
     endDate: fmt(today),
   };
 };
+
+// Nextdoor's open Share Plugin: a plain link to its post composer, no script or API key.
+// https://developer.nextdoor.com/reference/share-plugin
+export const nextdoorShareUrl = (sale, pageUrl) => {
+  const loc = sale?.location ?? {};
+  const place = [loc.locality, loc.admin_area].filter(Boolean).join(", ");
+  const when = formatSaleDates(sale);
+  const text = [
+    `${sale?.type || "Garage"} sale${place ? ` in ${place}` : ""}${when ? ` on ${when}` : ""}.`,
+    sale?.title ? `"${sale.title}"` : "",
+    pageUrl,
+  ]
+    .filter(Boolean)
+    .join(" ")
+    .slice(0, 1500);
+  return `https://nextdoor.com/sharekit/?source=findgarageandyardsale&body=${encodeURIComponent(text)}`;
+};
