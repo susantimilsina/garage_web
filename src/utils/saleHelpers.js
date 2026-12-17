@@ -199,3 +199,8 @@ export const nextdoorShareUrl = (sale, pageUrl) => {
     .slice(0, 1500);
   return `https://nextdoor.com/sharekit/?source=findgarageandyardsale&body=${encodeURIComponent(text)}`;
 };
+
+// Sales imported from city permit records (API field `source`)
+export const isCityPermitSale = (sale) => sale?.source === "city_permit";
+export const CITY_PERMIT_TAG = "City permit";
+export const CITY_PERMIT_HINT = "Listed from city permit records. Hours not confirmed.";

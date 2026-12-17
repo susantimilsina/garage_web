@@ -12,7 +12,7 @@ import {
   renderStatePage,
 } from "./seo-pages.mjs";
 import { buildGuides, renderGuidePage, renderGuidesIndex } from "./guides.mjs";
-import { buildSalePages, renderSalePage } from "./sale-pages.mjs";
+import { buildSalePages, isCityPermit, renderSalePage } from "./sale-pages.mjs";
 import { pingIndexNow, sitemapUrls } from "./indexnow.mjs";
 
 const API_URL = process.env.SEO_API_URL || "https://api.findgarageandyardsale.com/api/v1/garage/yard/sales/";
@@ -88,7 +88,9 @@ const main = async () => {
   for (const page of salePages) {
     await writePage(outDir, page.path, renderSalePage(page, salePages, today));
   }
-  const upcomingSalePaths = salePages.filter((page) => page.upcoming).map((page) => page.path);
+  const upcomingSalePaths = salePages
+    .filter((page) => page.upcoming && !isCityPermit(page.listing))
+    .map((page) => page.path);
 
   const guides = buildGuides(listings, states);
   await writePage(outDir, "/guides/", renderGuidesIndex(guides, today));

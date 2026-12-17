@@ -1,6 +1,14 @@
 import { Link } from "react-router-dom";
 import { ClockIcon, LocationIcon } from "../../common/SvgIcons/SvgIcons";
-import { getSaleThumbnail, formatAddress, formatSaleDates, isSaleExpired } from "../../utils/saleHelpers";
+import {
+  getSaleThumbnail,
+  formatAddress,
+  formatSaleDates,
+  isSaleExpired,
+  isCityPermitSale,
+  CITY_PERMIT_TAG,
+  CITY_PERMIT_HINT,
+} from "../../utils/saleHelpers";
 import garage_sale from "../../assets/garage_sale.png";
 
 const typeBadgeColors = {
@@ -39,11 +47,17 @@ const SaleCard = ({ sale }) => {
             e.target.src = garage_sale;
           }}
         />
-        <span
-          className={`absolute top-3 left-3 px-3 py-1 text-xs font-semibold rounded-full ${badgeClass}`}
-        >
-          {type}
-        </span>
+        <div className="absolute top-3 left-3 flex gap-1.5">
+          <span className={`px-3 py-1 text-xs font-semibold rounded-full ${badgeClass}`}>{type}</span>
+          {isCityPermitSale(sale) && (
+            <span
+              title={CITY_PERMIT_HINT}
+              className="px-3 py-1 text-xs font-semibold rounded-full bg-brand-light-green text-brand-green"
+            >
+              {CITY_PERMIT_TAG}
+            </span>
+          )}
+        </div>
         {expired && (
           <span className="absolute top-3 right-3 px-3 py-1 text-xs font-semibold rounded-full bg-brand-red text-white">
             Expired
