@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { ENDED_PAGE_DAYS, buildSalePages, nextdoorShareUrl, renderSalePage } from "./sale-pages.mjs";
+import { ENDED_PAGE_DAYS, buildSalePages, isCityPermit, nextdoorShareUrl, renderSalePage } from "./sale-pages.mjs";
 
 const TODAY = "2026-11-04";
 const AUSTIN = "/garage-sales/texas/austin/";
@@ -130,4 +130,21 @@ test("an upcoming sale page links to Nextdoor's share composer with the sale URL
   const html = renderSalePage(pages[0], pages, TODAY);
   assert.match(html, /href="https:\/\/nextdoor\.com\/sharekit\/\?source=findgarageandyardsale&amp;body=[^"]+findgarageandyardsale\.com%2Fgarage-sale%2F/);
   assert.match(html, />Share to Nextdoor<\/a>/);
+});
+
+test("city permit sales are tagged, noindexed and left out of the sitemap list", () => {
+  const city = sale({ id: 4100, source: "city_permit" });
+  assert.equal(isCityPermit(city), true);
+  assert.equal(isCityPermit(sale({ id: 4101 })), false);
+
+  const pages = buildSalePages([city, sale({ id: 4101 })], TODAY, LOCATIONS);
+  const [cityPage, sellerPage] = pages;
+  const cityHtml = renderSalePage(cityPage, pages, TODAY);
+  assert.match(cityHtml, /<span class="tag">City permit<\/span>/);
+  assert.match(cityHtml, /<meta name="robots" content="noindex, follow">/);
+  assert.doesNotMatch(cityHtml, /rel="canonical"/);
+
+  const sellerHtml = renderSalePage(sellerPage, pages, TODAY);
+  assert.doesNotMatch(sellerHtml, /class="tag"/);
+  assert.match(sellerHtml, /<meta name="robots" content="index, follow">/);
 });

@@ -18,6 +18,9 @@ import {
   getSaleThumbnail,
   isSaleExpired,
   nextdoorShareUrl,
+  isCityPermitSale,
+  CITY_PERMIT_TAG,
+  CITY_PERMIT_HINT,
 } from "../../utils/saleHelpers";
 import { APP_STORE_URL, PLAY_STORE_URL } from "../../common/constants";
 import play_store from "../../assets/play_store.png";
@@ -197,6 +200,14 @@ const SaleDetail = () => {
                 <span className="inline-block px-4 py-1.5 bg-brand-blue text-white text-sm font-semibold rounded-full">
                   {type}
                 </span>
+                {isCityPermitSale(sale) && (
+                  <span
+                    title={CITY_PERMIT_HINT}
+                    className="inline-block px-4 py-1.5 bg-brand-light-green text-brand-green text-sm font-semibold rounded-full"
+                  >
+                    {CITY_PERMIT_TAG}
+                  </span>
+                )}
                 {expired && (
                   <span className="inline-block px-4 py-1.5 bg-brand-red text-white text-sm font-semibold rounded-full">
                     Expired

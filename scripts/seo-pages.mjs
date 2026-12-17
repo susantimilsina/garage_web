@@ -437,6 +437,7 @@ a.card:hover{box-shadow:0 4px 14px rgba(38,36,55,.16)}
 .pills a:hover{background:#EEF3FB}
 .place-count{display:block;font-size:13px;color:#524342;margin-top:2px}
 .btn{display:inline-block;background:#255099;color:#fff;border-radius:999px;padding:10px 20px;font-weight:600;text-decoration:none}
+.tag{display:inline-block;margin-left:8px;padding:2px 10px;border-radius:999px;background:#B2FFBD;color:#368841;font-size:.85em;font-weight:600}
 .btn-outline{background:#fff;color:#255099;border:2px solid #255099;padding:8px 18px}
 .share-row{margin:12px 0 0;font-size:15px;color:#524342}
 .cta-row{margin-top:16px}

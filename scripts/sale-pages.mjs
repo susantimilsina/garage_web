@@ -71,6 +71,10 @@ const photos = (listing) =>
 
 const saleKind = (listing) => `${(listing.type || "Garage").trim()} sale`;
 
+// Sales imported from city permit records: tagged, and kept out of search results and the sitemap
+// (the address, date and items come from the city, so the page has little of its own to offer)
+export const isCityPermit = (listing) => listing?.source === "city_permit";
+
 const directionsUrl = (listing, address) => {
   const lat = Number(listing.location?.latitude);
   const lon = Number(listing.location?.longitude);
@@ -154,7 +158,7 @@ ${gallery.length ? `<div class="gallery">${gallery
 <section><h2>Sale details</h2><div class="card facts">
 <p class="line line-red">${ICONS.calendar}<span><span class="label">When</span>${slots.map((slot) => escapeHtml(slotText(slot))).join("<br>")}</span></p>
 <p class="line line-green">${ICONS.pin}<span><span class="label">Where</span>${escapeHtml(address)}</span></p>
-<p class="line"><span><span class="label">Type</span>${escapeHtml(saleKind(listing))}</span></p>
+<p class="line"><span><span class="label">Type</span>${escapeHtml(saleKind(listing))}${isCityPermit(listing) ? ' <span class="tag">City permit</span>' : ""}</span></p>
 ${categories.length ? `<p class="line"><span><span class="label">What's for sale</span>${escapeHtml(categories.join(", "))}</span></p>` : ""}
 </div>
 <p class="cta-row"><a class="btn" href="${escapeHtml(directionsUrl(listing, address))}" rel="nofollow">Get directions</a> <a class="btn" href="/sale/${encodeURIComponent(listing.id)}">View on the map</a></p>
@@ -177,6 +181,7 @@ ${appButtons}</section>`;
   return layout({
     title: withBrand(`${title}, ${place.label}`),
     description: descriptionMeta,
+    ...(isCityPermit(listing) ? { robots: "noindex, follow" } : {}),
     path: salePath(listing),
     crumbs,
     body,
