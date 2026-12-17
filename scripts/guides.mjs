@@ -144,7 +144,7 @@ const articleSchema = (guide, today) => ({
   url: absolute(guide.path),
   datePublished: GUIDES_PUBLISHED,
   dateModified: today,
-  image: [absolute("/logo.png")],
+  image: [absolute("/logo-share.png")],
   author: { "@type": "Organization", name: "Find Garage and Yard Sale", url: absolute("/") },
   publisher: {
     "@type": "Organization",
