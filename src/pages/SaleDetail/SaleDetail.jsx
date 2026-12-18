@@ -25,6 +25,7 @@ import {
 import { APP_STORE_URL, PLAY_STORE_URL } from "../../common/constants";
 import play_store from "../../assets/play_store.png";
 import app_store from "../../assets/app_store.png";
+import HolidayTag from "../../components/Holiday/HolidayTag";
 import garage_sale from "../../assets/garage_sale.png";
 
 const SaleDetail = () => {
@@ -208,6 +209,7 @@ const SaleDetail = () => {
                     {CITY_PERMIT_TAG}
                   </span>
                 )}
+                <HolidayTag sale={sale} className="px-4 py-1.5 text-sm" />
                 {expired && (
                   <span className="inline-block px-4 py-1.5 bg-brand-red text-white text-sm font-semibold rounded-full">
                     Expired
