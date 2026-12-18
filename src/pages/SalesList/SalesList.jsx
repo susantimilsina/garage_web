@@ -1,11 +1,11 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { Link } from "react-router-dom";
 import Navbar from "../../Navbar/Navbar";
 import Footer from "../../Footer/Footer";
 import SaleCard from "../../components/SaleCard/SaleCard";
 import SeoHead from "../../components/SeoHead/SeoHead";
 import { getSalesList } from "../../api/garageYardApi";
-import { getDefaultDateRange } from "../../utils/saleHelpers";
+import { getDefaultDateRange, toApiDateRange } from "../../utils/dateRange";
 
 const TYPE_FILTERS = ["All", "Garage", "Yard", "Estate"];
 const PER_PAGE = 10;
@@ -20,12 +20,6 @@ const SaleCardSkeleton = () => (
     </div>
   </div>
 );
-
-const formatDateForApi = (date) => {
-  if (!date) return "";
-  const d = new Date(date);
-  return d.toISOString().split("T")[0];
-};
 
 const SalesList = () => {
   const [sales, setSales] = useState([]);
@@ -48,26 +42,31 @@ const SalesList = () => {
     setPage(1);
   }, [searchDebounced, startDate, endDate, typeFilter]);
 
+  // Filters can change again before a reply arrives; only the latest request counts
+  const latestRequest = useRef(0);
+
   const fetchSales = useCallback(async () => {
+    const request = ++latestRequest.current;
     setLoading(true);
     setError(null);
     try {
       const { data, pagination: pag } = await getSalesList({
         q: searchDebounced,
-        start_date: formatDateForApi(startDate) || undefined,
-        end_date: formatDateForApi(endDate) || undefined,
+        ...toApiDateRange(startDate, endDate),
         type: typeFilter,
         page,
         per_page: PER_PAGE,
       });
+      if (request !== latestRequest.current) return;
       setSales(Array.isArray(data) ? data : []);
       setPagination(pag);
     } catch (err) {
+      if (request !== latestRequest.current) return;
       setError(err.message || "Failed to load sales");
       setSales([]);
       setPagination(null);
     } finally {
-      setLoading(false);
+      if (request === latestRequest.current) setLoading(false);
     }
   }, [searchDebounced, startDate, endDate, typeFilter, page]);
 

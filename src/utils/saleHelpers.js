@@ -163,26 +163,6 @@ export const isSaleExpired = (sale) => {
   return status === "expired";
 };
 
-/**
- * Get default date range: last 10 days from today
- * Returns { startDate, endDate } as YYYY-MM-DD strings
- */
-export const getDefaultDateRange = () => {
-  const today = new Date();
-  const start = new Date(today);
-  start.setDate(start.getDate() - 10);
-  const fmt = (d) => {
-    const y = d.getFullYear();
-    const m = String(d.getMonth() + 1).padStart(2, "0");
-    const day = String(d.getDate()).padStart(2, "0");
-    return `${y}-${m}-${day}`;
-  };
-  return {
-    startDate: fmt(start),
-    endDate: fmt(today),
-  };
-};
-
 // Nextdoor's open Share Plugin: a plain link to its post composer, no script or API key.
 // https://developer.nextdoor.com/reference/share-plugin
 export const nextdoorShareUrl = (sale, pageUrl) => {
