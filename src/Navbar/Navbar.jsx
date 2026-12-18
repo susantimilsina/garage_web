@@ -1,8 +1,15 @@
 import { useEffect, useState, useCallback, useRef } from "react";
 import { Link, useLocation } from "react-router-dom";
 import logo from "../assets/logo_96.png";
+import HolidayBar, { useHolidayBar } from "../components/Holiday/HolidayBar";
+import { getSeason } from "../utils/season";
+
+const CONFETTI_COLORS = ["#BC2032", "#368841", "#995524", "#255099", "#FFC4CB"];
 
 const Navbar = () => {
+  const location = useLocation();
+  const season = getSeason(new Date(), location.search);
+  const holidayBar = useHolidayBar(season);
   const lastConfettiRef = useRef(0);
   const fireConfetti = useCallback((throttleMs = 0) => {
     const now = Date.now();
@@ -16,13 +23,13 @@ const Navbar = () => {
       particleCount: 80,
       spread: 70,
       origin: { x, y },
-      colors: ["#BC2032", "#368841", "#995524", "#255099", "#FFC4CB"],
+      colors: season?.confetti ?? CONFETTI_COLORS,
+      disableForReducedMotion: true,
     }));
-  }, []);
+  }, [season]);
   const [isOpen, setIsOpen] = useState(false);
   const [activeSection, setActiveSection] = useState("");
   const [scrolled, setScrolled] = useState(false);
-  const location = useLocation();
 
   const isHomePage = location.pathname === "/";
   const isSalesActive = location.pathname === "/sales";
@@ -138,11 +145,22 @@ const Navbar = () => {
   };
 
   return (
+    <>
+    {/* Room for the bar, since the header is fixed */}
+    {holidayBar.open && <div className="h-11 shrink-0" aria-hidden="true" />}
     <nav
       className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
         scrolled ? "bg-white/95 backdrop-blur-md shadow-sm" : "bg-white"
       }`}
     >
+      {holidayBar.open && (
+        <HolidayBar
+          season={season}
+          collapsed={scrolled || isOpen}
+          onClose={holidayBar.close}
+          onSection={scrollToSection}
+        />
+      )}
       <div className="max-w-7xl mx-auto px-4 md:px-6">
         <div className="flex items-center justify-between h-16">
           <Link to="/" className="flex-shrink-0" aria-label="Find Garage and Yard Sale - Home">
@@ -190,6 +208,7 @@ const Navbar = () => {
         </div>
       )}
     </nav>
+    </>
   );
 };
 

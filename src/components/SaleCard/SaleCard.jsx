@@ -9,6 +9,7 @@ import {
   CITY_PERMIT_TAG,
   CITY_PERMIT_HINT,
 } from "../../utils/saleHelpers";
+import HolidayTag from "../Holiday/HolidayTag";
 import garage_sale from "../../assets/garage_sale.png";
 
 const typeBadgeColors = {
@@ -47,7 +48,7 @@ const SaleCard = ({ sale }) => {
             e.target.src = garage_sale;
           }}
         />
-        <div className="absolute top-3 left-3 flex gap-1.5">
+        <div className="absolute top-3 inset-x-3 flex flex-wrap gap-1.5">
           <span className={`px-3 py-1 text-xs font-semibold rounded-full ${badgeClass}`}>{type}</span>
           {isCityPermitSale(sale) && (
             <span
@@ -57,6 +58,7 @@ const SaleCard = ({ sale }) => {
               {CITY_PERMIT_TAG}
             </span>
           )}
+          <HolidayTag sale={sale} className="px-3 py-1 text-xs" />
         </div>
         {expired && (
           <span className="absolute top-3 right-3 px-3 py-1 text-xs font-semibold rounded-full bg-brand-red text-white">

@@ -73,7 +73,7 @@ const formatTime12h = (timeStr) => {
 /**
  * Extract time slots from sale (handles various API shapes)
  */
-const getTimeSlots = (sale) => {
+export const getTimeSlots = (sale) => {
   const slots =
     sale?.available_time_slots ??
     sale?.availableTimeSlots ??

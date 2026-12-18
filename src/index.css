@@ -76,3 +76,44 @@ button:focus-visible {
     background-color: #f9f9f9;
   }
 } */
+
+/* Holiday design (src/components/Holiday). Each piece rests where it is drawn,
+   so with reduced motion it simply stays still. */
+@media (prefers-reduced-motion: no-preference) {
+  .holiday-snow {
+    animation: holiday-snow 9s linear infinite;
+  }
+  .holiday-confetti {
+    animation: holiday-confetti 8s ease-in-out infinite alternate;
+  }
+  .holiday-glow {
+    animation: holiday-glow 3.6s ease-in-out infinite;
+  }
+}
+@keyframes holiday-snow {
+  0% {
+    transform: translate(0, -70px);
+    opacity: 0;
+  }
+  15%,
+  80% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(14px, 70px);
+    opacity: 0;
+  }
+}
+@keyframes holiday-confetti {
+  from {
+    transform: translateY(-12px) rotate(-25deg);
+  }
+  to {
+    transform: translateY(12px) rotate(35deg);
+  }
+}
+@keyframes holiday-glow {
+  50% {
+    opacity: 0.55;
+  }
+}

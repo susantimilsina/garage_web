@@ -1,3 +1,4 @@
+import { useLocation } from "react-router-dom";
 import Header from "../Header/Header";
 import Navbar from "../Navbar/Navbar";
 import GarageAndYardSales from "../GarageAndYardSales/GarageAndYardSales";
@@ -7,6 +8,13 @@ import Footer from "../Footer/Footer";
 import WorkingSteps from "../WorkingSteps/WorkingSteps";
 import FindSalesCta from "../components/FindSalesCta/FindSalesCta";
 import SeoHead from "../components/SeoHead/SeoHead";
+import HolidayHero from "../components/Holiday/HolidayHero";
+import { getSeason } from "../utils/season";
+
+const HERO_BACKGROUND = {
+  christmas: "bg-gradient-to-b from-[#DCE7F3] to-[#F7FAFD]",
+  newYear: "bg-gradient-to-b from-[#E4EBFA] to-[#FFFAEC]",
+};
 
 const FAQ_SCHEMA = {
   "@context": "https://schema.org",
@@ -48,6 +56,7 @@ const FAQ_SCHEMA = {
 };
 
 const Home = () => {
+  const season = getSeason(new Date(), useLocation().search);
   return (
     <div className="min-h-screen">
       <SeoHead
@@ -57,8 +66,13 @@ const Home = () => {
       />
       <Navbar />
 
-      <section id="home" className="bg-white pt-16">
-        <Header />
+      {/* Clipped at the screen edge: the carousel's side slides otherwise widen the page
+          on phones and push the header's menu button off screen */}
+      <section id="home" className={`relative overflow-hidden pt-16 ${HERO_BACKGROUND[season?.key] ?? "bg-white"}`}>
+        {season && <HolidayHero season={season} />}
+        <div className="relative">
+          <Header />
+        </div>
       </section>
 
       <FindSalesCta />
