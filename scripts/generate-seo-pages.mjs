@@ -12,7 +12,8 @@ import {
   renderSitemap,
   renderStatePage,
 } from "./seo-pages.mjs";
-import { buildGuides, renderGuidePage, renderGuidesIndex } from "./guides.mjs";
+import { buildGuides, nationalStats, renderGuidePage, renderGuidesIndex } from "./guides.mjs";
+import { POST_PATH, renderPostPage } from "./post-page.mjs";
 import { buildSalePages, isCityPermit, renderSalePage } from "./sale-pages.mjs";
 import { prerenderPages } from "./prerender.mjs";
 import { pingIndexNow, sitemapUrls } from "./indexnow.mjs";
@@ -116,6 +117,8 @@ const main = async () => {
   await writeFile(join(outDir, "404.html"), renderNotFoundPage());
   // Linked from the Play Store data safety form; noindex and kept out of the sitemap
   await writePage(outDir, "/delete-account/", renderDeleteAccountPage());
+  // Landing page for ads and social posts; noindex and kept out of the sitemap
+  await writePage(outDir, POST_PATH, renderPostPage(nationalStats(listings)));
   const sitemapXml = renderSitemap([...CORE_PATHS, ...paths, ...upcomingSalePaths]);
   await writeFile(join(outDir, "sitemap.xml"), sitemapXml);
 
