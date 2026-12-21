@@ -117,3 +117,25 @@ button:focus-visible {
     opacity: 0.55;
   }
 }
+
+/* Slide sizes before Swiper starts, matching its breakpoints in ImageCarousel.jsx,
+   so the ready-made home page doesn't jump when it does */
+.swiper-container:not(.swiper-initialized) .swiper-slide {
+  margin-right: 16px;
+}
+@media (min-width: 640px) {
+  .swiper-container:not(.swiper-initialized) .swiper-slide {
+    margin-right: 24px;
+  }
+}
+@media (min-width: 768px) {
+  .swiper-container:not(.swiper-initialized) .swiper-slide {
+    width: calc((100% - 24px) / 2);
+  }
+}
+@media (min-width: 1024px) {
+  .swiper-container:not(.swiper-initialized) .swiper-slide {
+    width: calc((100% - 64px) / 3);
+    margin-right: 32px;
+  }
+}

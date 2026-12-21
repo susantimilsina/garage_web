@@ -1,5 +1,6 @@
-import { copyFile, mkdir, writeFile } from "node:fs/promises";
-import { dirname, join } from "node:path";
+import { copyFile, mkdir, readFile, writeFile } from "node:fs/promises";
+import { dirname, join, resolve } from "node:path";
+import { pathToFileURL } from "node:url";
 import {
   PUBLISHED_PATHS,
   SITE_URL,
@@ -13,6 +14,7 @@ import {
 } from "./seo-pages.mjs";
 import { buildGuides, renderGuidePage, renderGuidesIndex } from "./guides.mjs";
 import { buildSalePages, isCityPermit, renderSalePage } from "./sale-pages.mjs";
+import { prerenderPages } from "./prerender.mjs";
 import { pingIndexNow, sitemapUrls } from "./indexnow.mjs";
 
 const API_URL = process.env.SEO_API_URL || "https://api.findgarageandyardsale.com/api/v1/garage/yard/sales/";
@@ -57,6 +59,16 @@ const writePage = async (outDir, path, html) => {
   await writeFile(file, html);
 };
 
+// Built by `vite build --ssr`, see package.json
+const SERVER_ENTRY = "node_modules/.prerender/entry-server.js";
+
+const writeAppPages = async (outDir) => {
+  const { renderPage, fetchFirstSales } = await import(pathToFileURL(resolve(SERVER_ENTRY)));
+  const template = await readFile(join(outDir, "index.html"), "utf8");
+  const files = prerenderPages(template, { renderPage, initialSales: await fetchFirstSales() });
+  for (const [file, html] of Object.entries(files)) await writeFile(join(outDir, file), html);
+};
+
 const main = async () => {
   const outDir = process.argv[2] || "dist";
   const today = new Date().toISOString().slice(0, 10);
@@ -91,6 +103,8 @@ const main = async () => {
   const upcomingSalePaths = salePages
     .filter((page) => page.upcoming && !isCityPermit(page.listing))
     .map((page) => page.path);
+
+  await writeAppPages(outDir);
 
   const guides = buildGuides(listings, states);
   await writePage(outDir, "/guides/", renderGuidesIndex(guides, today));
