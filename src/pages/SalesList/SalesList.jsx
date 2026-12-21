@@ -6,6 +6,7 @@ import SaleCard from "../../components/SaleCard/SaleCard";
 import SeoHead from "../../components/SeoHead/SeoHead";
 import { getSalesList } from "../../api/garageYardApi";
 import { getDefaultDateRange, toApiDateRange } from "../../utils/dateRange";
+import { trimSale } from "../../utils/initialSales";
 
 const TYPE_FILTERS = ["All", "Garage", "Yard", "Estate"];
 const PER_PAGE = 10;
@@ -21,10 +22,24 @@ const SaleCardSkeleton = () => (
   </div>
 );
 
-const SalesList = () => {
-  const [sales, setSales] = useState([]);
-  const [pagination, setPagination] = useState(null);
-  const [loading, setLoading] = useState(true);
+/** The sales this page opens with, for the copy saved at build time. */
+export const fetchFirstSales = async () => {
+  const { startDate, endDate } = getDefaultDateRange();
+  const { data, pagination } = await getSalesList({
+    ...toApiDateRange(startDate, endDate),
+    type: "All",
+    page: 1,
+    per_page: PER_PAGE,
+  });
+  return { data: data.map(trimSale), pagination };
+};
+
+const SalesList = ({ initialSales }) => {
+  const [sales, setSales] = useState(initialSales?.data ?? []);
+  const [pagination, setPagination] = useState(initialSales?.pagination ?? null);
+  const [loading, setLoading] = useState(!initialSales);
+  // Saved sales stay on screen while the first request refreshes them
+  const keepShowing = useRef(Boolean(initialSales));
   const [error, setError] = useState(null);
   const [search, setSearch] = useState("");
   const [searchDebounced, setSearchDebounced] = useState("");
@@ -47,7 +62,8 @@ const SalesList = () => {
 
   const fetchSales = useCallback(async () => {
     const request = ++latestRequest.current;
-    setLoading(true);
+    if (!keepShowing.current) setLoading(true);
+    keepShowing.current = false;
     setError(null);
     try {
       const { data, pagination: pag } = await getSalesList({

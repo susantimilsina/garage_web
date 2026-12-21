@@ -5,8 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build && node scripts/generate-seo-pages.mjs",
-    "test": "node --test scripts/seo-pages.test.mjs scripts/guides.test.mjs scripts/indexnow.test.mjs scripts/sale-pages.test.mjs scripts/season.test.mjs scripts/date-range.test.mjs",
+    "build": "vite build && vite build --ssr src/entry-server.jsx --outDir node_modules/.prerender && node scripts/generate-seo-pages.mjs",
+    "test": "node --test scripts/seo-pages.test.mjs scripts/guides.test.mjs scripts/indexnow.test.mjs scripts/sale-pages.test.mjs scripts/season.test.mjs scripts/date-range.test.mjs scripts/prerender.test.mjs",
     "lint": "eslint .",
     "preview": "vite preview"
   },
