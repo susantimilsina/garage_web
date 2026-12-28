@@ -6,6 +6,7 @@ import DownloadApp from "../DownloadApp/DownloadApp";
 import FAQAccordion from "../FAQAccordion/FAQAccordion";
 import Footer from "../Footer/Footer";
 import WorkingSteps from "../WorkingSteps/WorkingSteps";
+import BrowseLinks from "../components/BrowseLinks/BrowseLinks";
 import FindSalesCta from "../components/FindSalesCta/FindSalesCta";
 import SeoHead from "../components/SeoHead/SeoHead";
 import HolidayHero from "../components/Holiday/HolidayHero";
@@ -88,6 +89,10 @@ const Home = () => {
       <section id="get_the_app">
         <DownloadApp />
       </section>
+
+      <div className="py-16 md:py-20 bg-white">
+        <BrowseLinks />
+      </div>
 
       <section id="faqs" className="py-16 md:py-20 bg-brand-light-border-green">
         <FAQAccordion />
